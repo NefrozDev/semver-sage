@@ -24,6 +24,9 @@
           }
         ],
         "styles": [
+          "node_modules/@fontsource-variable/fraunces/opsz.css",
+          "node_modules/@fontsource-variable/inter/index.css",
+          "node_modules/@fontsource/jetbrains-mono/400.css",
           "apps/web/src/styles.scss"
         ]
       },

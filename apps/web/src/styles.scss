@@ -1,6 +1,8 @@
 :root {
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  // Served by the app itself (Fontsource, `styles` in project.json): loading them from Google
+  // Fonts sent every visitor's IP address to Google. Fraunces keeps its optical-size axis.
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
   --bg: #f6f4ef;

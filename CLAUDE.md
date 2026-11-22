@@ -32,7 +32,10 @@ with a burst of light from the crystal: glow, rays, shockwave, halo flash). On a
 the speaking). No wave once a question was asked (`greet` input); with reduced motion, no wave
 and the greeting starts at once. Answers
 appear in a card with a typewriter effect; citations carry version badges. Calm modern look:
-Fraunces + Inter, light and dark themes following the system setting.
+Fraunces + Inter (+ JetBrains Mono for code), light and dark themes following the system setting.
+The fonts are served by the app itself (Fontsource packages, listed in `styles` of
+`apps/web/project.json`): they used to come from Google Fonts, which sent every visitor's IP
+address to Google without consent. The page loads nothing from any other origin.
 
 ## Tech stack
 - **Monorepo:** Nx (integrated, `angular-monorepo` preset)
@@ -206,7 +209,9 @@ separate framework" answer (`notices.ts`), no search or LLM.
     hidden), reflow and text spacing at 320px, and motion. The sage's idle loops end within
     five seconds (2.2.2); reflecting and talking loop only for as long as the wait or the
     typing, which Stop and "Show the whole answer" end. A new state goes into `screens.ts`.
-    Screen readers and the wording of texts still need a manual check.
+    Screen readers and the wording of texts still need a manual check. `privacy.spec.ts` fails
+    if any state requests another origin than the app's, and checks the fonts come from it;
+    `static-server.mjs` serves `.woff2`/`.woff` with their font types.
   The Vitest Nx plugin only infers `test` from `vitest.config.*`, so the integration and e2e
   configs have other names on purpose.
 - Coverage: `npm run test:coverage` (unit + integration) -> `coverage/**/lcov.info`, ~62% lines
