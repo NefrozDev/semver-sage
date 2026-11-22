@@ -1,0 +1,14 @@
+// Discreet, but a 24px-high target (2.5.8) in a colour readable on the page (1.4.3).
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 4px;
+  font-size: 13px;
+  color: var(--muted);
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--accent);
+  }
+}

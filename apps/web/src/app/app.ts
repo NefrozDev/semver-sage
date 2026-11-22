@@ -17,6 +17,7 @@ import { AskForm } from './ask-form/ask-form';
 import { CitationList } from './citation-list/citation-list';
 import { Sage, SageMood } from './sage/sage';
 import { SageStore } from './sage.store';
+import { TermsLink } from './terms-link/terms-link';
 
 const GREETING =
   'Greetings, traveler. I am the **Semver Sage**. Most docs only remember the latest version; I remember ' +
@@ -45,7 +46,7 @@ const CAPTIONS: Record<SageMood, string> = {
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccountMenu, Sage, AnswerCard, AskForm, CitationList],
+  imports: [AccountMenu, Sage, AnswerCard, AskForm, CitationList, TermsLink],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

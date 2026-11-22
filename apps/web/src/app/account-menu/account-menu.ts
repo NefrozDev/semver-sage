@@ -1,7 +1,7 @@
-import { HttpClient, httpResource } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { AuthSession } from '@semver-sage/types';
 import { firstValueFrom } from 'rxjs';
+import { AuthSessionStore } from '../auth-session.store';
 import { PAGE_LOCATION } from './page-location';
 
 /** How the API sends the browser back after a sign-in that did not open a session. */
@@ -32,9 +32,9 @@ function withoutSignInParam(search: string): string {
 export class AccountMenu {
   private readonly http = inject(HttpClient);
   private readonly location = inject(PAGE_LOCATION);
+  private readonly auth = inject(AuthSessionStore);
 
-  protected readonly session = httpResource<AuthSession>(() => '/api/auth/session');
-  protected readonly user = computed(() => (this.session.hasValue() ? this.session.value() : null));
+  protected readonly user = this.auth.session;
   protected readonly signingOut = signal(false);
   protected readonly notice = signal<string | null>(null);
 
@@ -63,7 +63,7 @@ export class AccountMenu {
     } catch {
       this.notice.set("Sign-out didn't work. Try again in a moment.");
       this.signingOut.set(false);
-      this.session.reload();
+      this.auth.reload();
     }
   }
 }

@@ -30,6 +30,10 @@ describe('App', () => {
     expect(el.querySelector('h1')?.textContent).toContain('Semver Sage');
     // Signing in is offered in the header, never required.
     expect(el.querySelector('header.topbar app-account-menu a')?.textContent?.trim()).toBe('Sign in');
+    // The footer links the shared terms from the same session answer (expectOne: asked once).
+    expect(el.querySelector('footer.site-footer app-terms-link a')?.getAttribute('href')).toBe(
+      'https://auth.example/terms',
+    );
     expect(el.querySelector('app-answer-card .speaker')?.textContent).toContain('Sage');
     expect(el.querySelector('.indexed')?.textContent).toContain('Vue');
     expect(el.querySelector('.indexed .range')?.textContent).toBe('2, 3');

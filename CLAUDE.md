@@ -172,7 +172,15 @@ separate framework" answer (`notices.ts`), no search or LLM.
   Sessions: migration 005 `sessions` (SHA-256 of the cookie token, sub, username, oidc_sid; 30
   days), the only personal data kept. The web's `account-menu` shows "Sign in" or "Signed in as
   …", Account, Sign out; it renders nothing while the API is down. `/api/auth/session` always
-  answers 200 (`username: null` when nobody is signed in) so anonymous visits log no error.
+  answers 200 (`username: null` when nobody is signed in) so anonymous visits log no error; the
+  web asks it once (`auth-session.store.ts`) for the menu and the footer.
+  Terms of use and privacy policy: Semver Sage has none of its own. Those of the Synapse account
+  (synapse-auth's `/terms`) cover every Synapse Engineering app; the footer's `terms-link/` opens
+  them in a new tab, next to the session's `accountUrl` (`https://auth.synapseengineering.dev/terms`
+  until the API answers, or when it is down). They state facts about Semver Sage (questions
+  discarded once answered, package.json read in the browser, 30-day session and 10-minute sign-in
+  cookies, OVH hosting, nothing loaded from third parties): when one of them changes here, update
+  synapse-auth's terms in the same breath.
   Production: the identity service reaches the app as `http://semver-sage-app:3000` over the
   mailcow network (its clients file), and the app reaches the service through its public URL.
 - `apps/api`: `POST /api/ask` (SSE: scope → citations → tokens → done; compare mode adds a

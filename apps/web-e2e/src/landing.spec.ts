@@ -52,6 +52,21 @@ test.describe('landing', () => {
     expect(signOuts).toBe(1);
   });
 
+  test('links the terms of use and privacy policy shared by every Synapse app, in a new tab', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/');
+
+    // Next to the account page of the identity service the API signs in with.
+    const terms = page.getByRole('contentinfo').getByRole('link', { name: 'Terms of use and privacy' });
+    await expect(terms).toHaveAttribute('href', new URL('/terms', ACCOUNT_URL).href);
+    await expect(terms).toHaveAttribute('target', '_blank');
+    await expect(terms).toHaveAttribute('rel', 'noopener');
+    // A target of 24 by 24 CSS pixels at least (2.5.8).
+    const box = await terms.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(24);
+    expect(box?.width).toBeGreaterThanOrEqual(24);
+  });
+
   test('says once that a sign-in was cancelled', async ({ page }) => {
     await mockApi(page);
     await page.goto('/?signIn=cancelled');
@@ -135,6 +150,18 @@ test.describe('landing', () => {
     await page.goto('/');
 
     await expect(page.getByText('API unreachable. Is it running?')).toBeVisible();
+  });
+
+  test('still links the terms when the API cannot say who is signed in', async ({ page }) => {
+    await mockApi(page);
+    await page.route('**/api/auth/session', (route) => route.fulfill({ status: 502, body: 'Bad Gateway' }));
+    await page.goto('/');
+
+    await expect(page.getByRole('link', { name: 'Terms of use and privacy' })).toHaveAttribute(
+      'href',
+      'https://auth.synapseengineering.dev/terms',
+    );
+    await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0);
   });
 });
 
