@@ -14,6 +14,7 @@ x-server-env: &server-env
 services:
   postgres:
     image: pgvector/pgvector:pg17
+    restart: unless-stopped
     environment:
       POSTGRES_USER: sage
       POSTGRES_PASSWORD: sage
@@ -30,6 +31,7 @@ services:
 
   ollama:
     image: ollama/ollama:latest
+    restart: unless-stopped
     ports:
       - '${OLLAMA_PORT:-11434}:11434'
     volumes:
@@ -57,6 +59,8 @@ services:
   app:
     build: { context: ., target: app }
     image: semver-sage-app
+    # Back after a reboot: the Mailcow nginx proxies semversage.synapseengineering.dev to it.
+    restart: unless-stopped
     environment:
       <<: *server-env
       # Optional sign-in with the Synapse account (synapse-auth); questions never need it.
