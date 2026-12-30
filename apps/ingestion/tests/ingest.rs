@@ -315,3 +315,20 @@ async fn returns_nothing_for_an_unindexed_version_of_a_known_framework() {
     let db = Db::with_versions(&["1"]).await;
     assert!(db.retriever().search("filters", &scope(None), 6).await.unwrap().is_empty());
 }
+
+/// Named ones end up with a generic plan, which parses the question's vector again for every row.
+#[tokio::test]
+async fn searches_leave_no_named_prepared_statement() {
+    let db = Db::with_versions(&["1"]).await;
+    let mut connection = db.pool.acquire().await.unwrap();
+    for _ in 0..6 {
+        sqlx::query("SELECT version FROM doc_versions WHERE version = $1")
+            .bind("1")
+            .fetch_all(&mut *connection)
+            .await
+            .unwrap();
+    }
+    let named: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM pg_prepared_statements").fetch_one(&mut *connection).await.unwrap();
+    assert_eq!(named, 0);
+}

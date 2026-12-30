@@ -223,7 +223,8 @@ async fn check(index: &Index, golden: &[GoldenItem]) -> anyhow::Result<ExitCode>
                 "SELECT 1 FROM chunks c
                    JOIN doc_versions v ON v.framework = c.framework AND v.version = $2
                   WHERE c.framework = $1 AND c.first_version_num <= v.version_num AND c.last_version_num >= v.version_num
-                    AND (c.url_path || coalesce('#' || c.anchor, '')) LIKE '%' || $3 || '%'
+                    AND (CASE WHEN v.docs_base_url LIKE '%{source}%' THEN c.source_path ELSE c.url_path END
+                         || coalesce('#' || c.anchor, '')) LIKE '%' || $3 || '%'
                   LIMIT 1",
             )
             .bind(item.framework.id())

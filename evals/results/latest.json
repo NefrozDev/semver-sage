@@ -4,187 +4,187 @@
     "summary": {
       "count": 171,
       "hit1": 0.28654970760233917,
-      "hit5": 0.631578947368421,
-      "recall5": 0.5516569200779727,
-      "reciprocalRank": 0.425549986076302,
-      "versionPrecision5": 0.29941520467836247
+      "hit5": 0.6491228070175439,
+      "recall5": 0.5721247563352826,
+      "reciprocalRank": 0.43155109997215263,
+      "versionPrecision5": 0.302923976608187
     },
     "byFramework": {
       "angular": {
         "count": 28,
-        "hit1": 0.2857142857142857,
+        "hit1": 0.3214285714285714,
         "hit5": 0.5714285714285714,
         "recall5": 0.5357142857142857,
-        "reciprocalRank": 0.3951814058956916,
-        "versionPrecision5": 0.1642857142857143
-      },
-      "express": {
-        "count": 9,
-        "hit1": 0,
-        "hit5": 0.6666666666666666,
-        "recall5": 0.5555555555555556,
-        "reciprocalRank": 0.2537037037037037,
-        "versionPrecision5": 0.35555555555555557
-      },
-      "nestjs": {
-        "count": 11,
-        "hit1": 0.2727272727272727,
-        "hit5": 0.8181818181818182,
-        "recall5": 0.8181818181818182,
-        "reciprocalRank": 0.48787878787878786,
-        "versionPrecision5": 0.29090909090909095
-      },
-      "nextjs": {
-        "count": 15,
-        "hit1": 0.2,
-        "hit5": 0.5333333333333333,
-        "recall5": 0.5333333333333333,
-        "reciprocalRank": 0.3217460317460317,
-        "versionPrecision5": 0.23999999999999996
-      },
-      "node": {
-        "count": 26,
-        "hit1": 0.038461538461538464,
-        "hit5": 0.15384615384615385,
-        "recall5": 0.1346153846153846,
-        "reciprocalRank": 0.1094017094017094,
-        "versionPrecision5": 0.038461538461538464
-      },
-      "nuxt": {
-        "count": 11,
-        "hit1": 0.36363636363636365,
-        "hit5": 0.7272727272727273,
-        "recall5": 0.5909090909090909,
-        "reciprocalRank": 0.4878787878787879,
-        "versionPrecision5": 0.4181818181818182
+        "reciprocalRank": 0.4074404761904761,
+        "versionPrecision5": 0.15
       },
       "react": {
         "count": 16,
-        "hit1": 0.25,
+        "hit1": 0.3125,
         "hit5": 0.875,
         "recall5": 0.84375,
-        "reciprocalRank": 0.5177083333333333,
+        "reciprocalRank": 0.5442708333333333,
         "versionPrecision5": 0.32499999999999996
-      },
-      "svelte": {
-        "count": 14,
-        "hit1": 0.5,
-        "hit5": 0.7857142857142857,
-        "recall5": 0.6428571428571429,
-        "reciprocalRank": 0.6428571428571429,
-        "versionPrecision5": 0.5285714285714285
-      },
-      "typescript": {
-        "count": 14,
-        "hit1": 0.2857142857142857,
-        "hit5": 0.42857142857142855,
-        "recall5": 0.39285714285714285,
-        "reciprocalRank": 0.34523809523809523,
-        "versionPrecision5": 0.2857142857142857
       },
       "vue": {
         "count": 27,
         "hit1": 0.5555555555555556,
         "hit5": 0.9629629629629629,
-        "recall5": 0.7160493827160493,
-        "reciprocalRank": 0.7000000000000001,
-        "versionPrecision5": 0.5333333333333334
+        "recall5": 0.6975308641975307,
+        "reciprocalRank": 0.6981481481481482,
+        "versionPrecision5": 0.525925925925926
+      },
+      "node": {
+        "count": 26,
+        "hit1": 0.038461538461538464,
+        "hit5": 0.34615384615384615,
+        "recall5": 0.3269230769230769,
+        "reciprocalRank": 0.16703296703296705,
+        "versionPrecision5": 0.07692307692307693
+      },
+      "express": {
+        "count": 9,
+        "hit1": 0.0,
+        "hit5": 0.6666666666666666,
+        "recall5": 0.611111111111111,
+        "reciprocalRank": 0.27222222222222225,
+        "versionPrecision5": 0.4
+      },
+      "nestjs": {
+        "count": 11,
+        "hit1": 0.2727272727272727,
+        "hit5": 0.7272727272727273,
+        "recall5": 0.6818181818181819,
+        "reciprocalRank": 0.44783549783549786,
+        "versionPrecision5": 0.2727272727272727
+      },
+      "nextjs": {
+        "count": 15,
+        "hit1": 0.26666666666666666,
+        "hit5": 0.4666666666666667,
+        "recall5": 0.4666666666666667,
+        "reciprocalRank": 0.36619047619047623,
+        "versionPrecision5": 0.22666666666666668
+      },
+      "nuxt": {
+        "count": 11,
+        "hit1": 0.18181818181818182,
+        "hit5": 0.7272727272727273,
+        "recall5": 0.6363636363636364,
+        "reciprocalRank": 0.39696969696969703,
+        "versionPrecision5": 0.43636363636363634
+      },
+      "svelte": {
+        "count": 14,
+        "hit1": 0.5,
+        "hit5": 0.7857142857142857,
+        "recall5": 0.6428571428571428,
+        "reciprocalRank": 0.6428571428571428,
+        "versionPrecision5": 0.5285714285714285
+      },
+      "typescript": {
+        "count": 14,
+        "hit1": 0.21428571428571427,
+        "hit5": 0.42857142857142855,
+        "recall5": 0.42857142857142855,
+        "reciprocalRank": 0.30357142857142855,
+        "versionPrecision5": 0.2857142857142857
       }
     },
-    "avgMs": 148.58479532163742
+    "avgMs": 111.77010442690059
   },
   {
     "name": "Vector search + version filter (production)",
     "summary": {
       "count": 171,
-      "hit1": 0.7485380116959064,
+      "hit1": 0.7777777777777777,
       "hit5": 0.9590643274853801,
-      "recall5": 0.8927875243664717,
-      "reciprocalRank": 0.8443609022556393,
-      "versionPrecision5": 1
+      "recall5": 0.8986354775828459,
+      "reciprocalRank": 0.8573818806274949,
+      "versionPrecision5": 1.0
     },
     "byFramework": {
       "angular": {
         "count": 28,
-        "hit1": 0.8928571428571429,
-        "hit5": 1,
-        "recall5": 0.9642857142857143,
-        "reciprocalRank": 0.9404761904761906,
-        "versionPrecision5": 1
-      },
-      "express": {
-        "count": 9,
-        "hit1": 0.5555555555555556,
-        "hit5": 0.7777777777777778,
-        "recall5": 0.7777777777777778,
-        "reciprocalRank": 0.6751322751322751,
-        "versionPrecision5": 1
-      },
-      "nestjs": {
-        "count": 11,
-        "hit1": 0.9090909090909091,
-        "hit5": 1,
-        "recall5": 1,
-        "reciprocalRank": 0.9545454545454546,
-        "versionPrecision5": 1
-      },
-      "nextjs": {
-        "count": 15,
-        "hit1": 0.4666666666666667,
-        "hit5": 0.8666666666666667,
-        "recall5": 0.788888888888889,
-        "reciprocalRank": 0.6400000000000001,
-        "versionPrecision5": 1
-      },
-      "node": {
-        "count": 26,
-        "hit1": 0.7307692307692307,
-        "hit5": 1,
-        "recall5": 0.9038461538461539,
-        "reciprocalRank": 0.8525641025641026,
-        "versionPrecision5": 1
-      },
-      "nuxt": {
-        "count": 11,
-        "hit1": 0.5454545454545454,
-        "hit5": 0.9090909090909091,
-        "recall5": 0.8181818181818182,
-        "reciprocalRank": 0.6826839826839828,
-        "versionPrecision5": 1
+        "hit1": 0.9285714285714285,
+        "hit5": 1.0,
+        "recall5": 0.9642857142857142,
+        "reciprocalRank": 0.9583333333333334,
+        "versionPrecision5": 1.0
       },
       "react": {
         "count": 16,
         "hit1": 0.875,
-        "hit5": 1,
-        "recall5": 1,
+        "hit5": 1.0,
+        "recall5": 1.0,
         "reciprocalRank": 0.9375,
-        "versionPrecision5": 1
-      },
-      "svelte": {
-        "count": 14,
-        "hit1": 0.7142857142857143,
-        "hit5": 1,
-        "recall5": 0.8928571428571429,
-        "reciprocalRank": 0.8571428571428571,
-        "versionPrecision5": 1
-      },
-      "typescript": {
-        "count": 14,
-        "hit1": 0.7142857142857143,
-        "hit5": 0.8571428571428571,
-        "recall5": 0.7857142857142857,
-        "reciprocalRank": 0.7761904761904762,
-        "versionPrecision5": 1
+        "versionPrecision5": 1.0
       },
       "vue": {
         "count": 27,
-        "hit1": 0.8148148148148148,
-        "hit5": 1,
-        "recall5": 0.8827160493827161,
-        "reciprocalRank": 0.9012345679012347,
-        "versionPrecision5": 1
+        "hit1": 0.8518518518518519,
+        "hit5": 1.0,
+        "recall5": 0.9012345679012346,
+        "reciprocalRank": 0.9197530864197532,
+        "versionPrecision5": 1.0
+      },
+      "node": {
+        "count": 26,
+        "hit1": 0.7307692307692308,
+        "hit5": 1.0,
+        "recall5": 0.9230769230769231,
+        "reciprocalRank": 0.8493589743589745,
+        "versionPrecision5": 1.0
+      },
+      "express": {
+        "count": 9,
+        "hit1": 0.5555555555555556,
+        "hit5": 0.7777777777777777,
+        "recall5": 0.7777777777777777,
+        "reciprocalRank": 0.6455026455026455,
+        "versionPrecision5": 1.0
+      },
+      "nestjs": {
+        "count": 11,
+        "hit1": 0.9090909090909092,
+        "hit5": 1.0,
+        "recall5": 1.0,
+        "reciprocalRank": 0.9393939393939393,
+        "versionPrecision5": 1.0
+      },
+      "nextjs": {
+        "count": 15,
+        "hit1": 0.6,
+        "hit5": 0.8666666666666667,
+        "recall5": 0.788888888888889,
+        "reciprocalRank": 0.7074074074074074,
+        "versionPrecision5": 1.0
+      },
+      "nuxt": {
+        "count": 11,
+        "hit1": 0.5454545454545454,
+        "hit5": 0.9090909090909092,
+        "recall5": 0.8181818181818182,
+        "reciprocalRank": 0.6886363636363637,
+        "versionPrecision5": 1.0
+      },
+      "svelte": {
+        "count": 14,
+        "hit1": 0.7857142857142857,
+        "hit5": 1.0,
+        "recall5": 0.8928571428571428,
+        "reciprocalRank": 0.8928571428571428,
+        "versionPrecision5": 1.0
+      },
+      "typescript": {
+        "count": 14,
+        "hit1": 0.7142857142857142,
+        "hit5": 0.8571428571428571,
+        "recall5": 0.7857142857142857,
+        "reciprocalRank": 0.7880952380952382,
+        "versionPrecision5": 1.0
       }
     },
-    "avgMs": 17.46783625730994
+    "avgMs": 16.289779421052632
   }
 ]
