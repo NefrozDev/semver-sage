@@ -1,0 +1,32 @@
+[package]
+name = "semver-sage-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "rs/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+dotenvy = "0.15"
+fancy-regex.workspace = true
+futures.workspace = true
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "tls-rustls", "api-17"] }
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+time.workspace = true
+tokenizers = { version = "1", default-features = false, features = ["convert", "normalizers", "wordpiece"] }
+tokio.workspace = true
+tokio-util = { version = "0.7", features = ["io"] }
+tracing.workspace = true
+
+[dev-dependencies]
+axum = "0.8"
