@@ -169,6 +169,7 @@ separate framework" answer (`notices.rs`), no search or LLM.
   binaries), `Embedder`,
   `Retriever` (exact vector search + version filter; `search_unfiltered` is the eval baseline),
   scope/comparison resolution, LLM providers (Ollama, OpenAI-compatible), prompts, fixed notices.
+  `create_pool` turns named prepared statements off: their generic plan made searches 7x slower.
   `js.rs` (`re!`, `trim`, `truncate_utf16`…) keeps the JavaScript meaning of regexes, white space and
   lengths: the index was built with it, and a chunk's hash depends on it. `embed.rs` cuts long texts
   like transformers.js did (after `[SEP]` is added): changing it means re-embedding everything.
