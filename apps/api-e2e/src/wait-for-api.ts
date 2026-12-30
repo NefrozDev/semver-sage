@@ -1,7 +1,7 @@
 // Nx starts `api:serve` alongside the tests without waiting for it to listen: poll the health
-// endpoint first (the API builds, connects to Postgres and loads the embedder before it answers).
+// endpoint first (the API is compiled by then, but still has to connect to Postgres).
 const API = process.env['API_URL'] ?? 'http://localhost:3000';
-const TIMEOUT_MS = 180_000;
+const TIMEOUT_MS = 60_000;
 
 export default async function waitForApi() {
   const deadline = Date.now() + TIMEOUT_MS;

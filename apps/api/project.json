@@ -65,13 +65,20 @@
         "cwd": "{workspaceRoot}"
       }
     },
+    "compile": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo build -p semver-sage-api",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "serve": {
       "continuous": true,
+      "dependsOn": ["compile"],
       "executor": "nx:run-commands",
       "options": {
         "command": "cargo run -p semver-sage-api",
-        "cwd": "{workspaceRoot}",
-        "readyWhen": "Application is running on"
+        "cwd": "{workspaceRoot}"
       }
     },
     "integration": {
