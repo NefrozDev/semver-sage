@@ -124,8 +124,13 @@ mod tests {
     #[test]
     fn routes_are_the_page_name_from_4_on() {
         let page = "# T\n\nEnough text to be kept as a chunk of its own by the chunker, really: the shortest ones are dropped.";
-        let dir = checkout(&[("documentation/docs/02-runes/02-$state.md", page), ("documentation/docs/02-runes/index.md", page)]);
-        let load = |version| load_pages(dir.path(), &VersionSource::new(version, REPO, "x", &["documentation/docs"], "")).unwrap();
+        let dir = checkout(&[
+            ("documentation/docs/02-runes/02-$state.md", page),
+            ("documentation/docs/02-runes/index.md", page),
+        ]);
+        let load = |version| {
+            load_pages(dir.path(), &VersionSource::new(version, REPO, "x", &["documentation/docs"], "")).unwrap()
+        };
         assert_eq!(url_paths(&load(5)), ["$state"]);
         assert_eq!(url_paths(&load(3)).len(), 2);
     }

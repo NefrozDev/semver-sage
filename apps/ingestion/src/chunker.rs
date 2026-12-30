@@ -430,7 +430,8 @@ const x = '#Watchers'
     #[test]
     fn reads_headings_closing_hashes_custom_and_mdx_ids() {
         let text = "text ".repeat(20);
-        let markdown = format!("## Usage ##\n\n{text}\n\n## Hooks {{/*hooks*/}}\n\n{text}\n\n### C# {{#csharp}}\n\n{text}");
+        let markdown =
+            format!("## Usage ##\n\n{text}\n\n## Hooks {{/*hooks*/}}\n\n{text}\n\n### C# {{#csharp}}\n\n{text}");
         assert_eq!(
             outline(&chunks(&markdown, |_| ())),
             [("Usage", Some("usage")), ("Hooks", Some("hooks")), ("Hooks > C#", Some("csharp"))]
@@ -448,12 +449,8 @@ const x = '#Watchers'
 
     #[test]
     fn hashes_are_whitespace_insensitive_but_path_sensitive() {
-        let chunk = |text: &str| PageChunk {
-            page_title: "T".into(),
-            section: "S".into(),
-            anchor: None,
-            text: text.into(),
-        };
+        let chunk =
+            |text: &str| PageChunk { page_title: "T".into(), section: "S".into(), anchor: None, text: text.into() };
         assert_eq!(chunk_hash("x.html", &chunk("a  b\nc")), chunk_hash("x.html", &chunk("a b c")));
         assert_ne!(chunk_hash("x.html", &chunk("a")), chunk_hash("y.html", &chunk("a")));
         assert_eq!(chunk_hash("x.html", &chunk("a")).len(), 64);

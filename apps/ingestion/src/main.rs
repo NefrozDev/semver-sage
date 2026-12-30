@@ -2,9 +2,7 @@ use std::fmt::Display;
 
 use anyhow::bail;
 use clap::{Parser, Subcommand};
-use semver_sage_core::{
-    Framework, config::ServerConfig, db::create_pool, embed::Embedder, migrate::run_migrations,
-};
+use semver_sage_core::{Framework, config::ServerConfig, db::create_pool, embed::Embedder, migrate::run_migrations};
 use semver_sage_ingestion::{
     ingest::{GitDocs, finish_rebuild, ingest_version, reset_framework, start_rebuild},
     sources::{VersionSource, versions},
@@ -48,7 +46,10 @@ fn parse_target(value: &str) -> Result<Target, String> {
     if value == "all" {
         return Ok(Target(Framework::ALL.to_vec()));
     }
-    value.parse().map(|framework| Target(vec![framework])).map_err(|err: <Framework as std::str::FromStr>::Err| err.to_string())
+    value
+        .parse()
+        .map(|framework| Target(vec![framework]))
+        .map_err(|err: <Framework as std::str::FromStr>::Err| err.to_string())
 }
 
 /// Prints rows as aligned columns under their headers.
@@ -57,7 +58,8 @@ fn print_table<const N: usize>(headers: [&str; N], rows: &[[String; N]]) {
         rows.iter().map(|row| row[i].chars().count()).chain([headers[i].len()]).max().unwrap_or(0)
     });
     let print = |cells: [&dyn Display; N]| {
-        let line: Vec<String> = cells.iter().zip(widths).map(|(cell, width)| format!("{:<width$}", cell.to_string())).collect();
+        let line: Vec<String> =
+            cells.iter().zip(widths).map(|(cell, width)| format!("{:<width$}", cell.to_string())).collect();
         println!("{}", line.join("  ").trim_end());
     };
     print(headers.each_ref().map(|h| h as &dyn Display));
@@ -80,7 +82,12 @@ impl Ingestion {
         Embedder::new(&self.config.embedding_model, &self.config.model_cache_dir)
     }
 
-    async fn ingest(&self, embedder: &Embedder, framework: Framework, versions: &[VersionSource]) -> anyhow::Result<()> {
+    async fn ingest(
+        &self,
+        embedder: &Embedder,
+        framework: Framework,
+        versions: &[VersionSource],
+    ) -> anyhow::Result<()> {
         let docs = GitDocs { framework, cache_dir: self.config.repo_cache_dir.clone() };
         for source in versions {
             ingest_version(&self.pool, embedder, &docs, source).await?;
@@ -105,7 +112,10 @@ impl Ingestion {
                 .fetch_all(&self.pool)
                 .await?;
         println!();
-        print_table(["framework", "stored rows"], &totals.into_iter().map(|(f, n)| [f, n.to_string()]).collect::<Vec<_>>());
+        print_table(
+            ["framework", "stored rows"],
+            &totals.into_iter().map(|(f, n)| [f, n.to_string()]).collect::<Vec<_>>(),
+        );
         Ok(())
     }
 

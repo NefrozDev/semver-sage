@@ -48,8 +48,8 @@ services:
 
   # One-shot: applies database migrations.
   migrate:
-    build: { context: ., target: ingestion }
-    image: semver-sage-ingestion
+    build: { context: ., target: app }
+    image: ${APP_IMAGE:-semver-sage-app}
     command: ['migrate']
     environment: *server-env
     depends_on:
@@ -58,7 +58,8 @@ services:
 
   app:
     build: { context: ., target: app }
-    image: semver-sage-app
+    # Production sets APP_IMAGE to the image CI publishes, so nothing is compiled there.
+    image: ${APP_IMAGE:-semver-sage-app}
     # Back after a reboot: the Mailcow nginx proxies semversage.synapseengineering.dev to it.
     restart: unless-stopped
     environment:
@@ -78,6 +79,7 @@ services:
 
   # Tooling, not started by `up`: docker compose run --rm ingestion ingest <framework|all>
   ingestion:
+    build: { context: ., target: ingestion }
     image: semver-sage-ingestion
     profiles: ['tools']
     environment: *server-env

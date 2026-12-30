@@ -97,8 +97,8 @@ fn html_to_markdown(html: &str, snippets: &HashMap<String, String>) -> String {
         blocks.push(format!("```{language}\n{}\n```", trim(&decode_entities(&code))));
         format!("\n\n\u{E000}{}\u{E000}\n\n", blocks.len() - 1)
     });
-    let text = re!(r"\{\{\s*'([^']+)'\s*\|\s*extension[^}]*\}\}")
-        .replace_all_with(&text, |c| format!("{}.ts", group(c, 1)));
+    let text =
+        re!(r"\{\{\s*'([^']+)'\s*\|\s*extension[^}]*\}\}").replace_all_with(&text, |c| format!("{}.ts", group(c, 1)));
     let text = re!(r"<(h[3-5])[^>]*>([\s\S]*?)<\/\1>").replace_all_with(&text, |c| {
         let hashes = match group(c, 1) {
             "h3" => "###",
@@ -112,8 +112,8 @@ fn html_to_markdown(html: &str, snippets: &HashMap<String, String>) -> String {
     let text = re!(r"<\/?(?:em|i)>").replace_all_with(&text, |_| "*".to_owned());
     let text = re!(r"<li\b[^>]*>").replace_all_with(&text, |_| "\n- ".to_owned());
     let text = re!(r"<\/t[dh]>\s*<t[dh]\b[^>]*>").replace_all_with(&text, |_| " | ".to_owned());
-    let text = re!(r"<\/?(?:p|blockquote|ul|ol|table|tr|div|figure|li)\b[^>]*>")
-        .replace_all_with(&text, |_| "\n".to_owned());
+    let text =
+        re!(r"<\/?(?:p|blockquote|ul|ol|table|tr|div|figure|li)\b[^>]*>").replace_all_with(&text, |_| "\n".to_owned());
     let text = re!(r"<br\s*\/?>").replace_all_with(&text, |_| "\n".to_owned());
 
     let text = decode_entities(&strip_tags(&text));
@@ -195,9 +195,10 @@ pub fn versions(cache_dir: &Path) -> anyhow::Result<Vec<VersionSource>> {
     let history = history_clone(cache_dir, DOCS_REPO, "master")?;
     let branch_majors: Vec<u32> = past.iter().map(|(major, _)| *major).collect();
     let mut versions = snapshot_versions(&|before| commit_before(&history, "master", before), &branch_majors)?;
-    versions.extend(past.iter().map(|(major, branch)| {
-        VersionSource::new(major, DOCS_REPO, branch, &["content"], github_source(branch))
-    }));
+    versions.extend(
+        past.iter()
+            .map(|(major, branch)| VersionSource::new(major, DOCS_REPO, branch, &["content"], github_source(branch))),
+    );
     versions.push(VersionSource::new(latest, DOCS_REPO, "master", &["content"], "https://docs.nestjs.com/"));
     Ok(versions)
 }
@@ -258,10 +259,7 @@ mod tests {
         assert_eq!(versions[0].paths, [HTML_PAGES]);
         assert_eq!(versions[1].paths, ["content"]);
         // The source file is linked, the URL path stays the docs.nestjs.com route.
-        assert_eq!(
-            versions[2].docs_base_url,
-            "https://github.com/nestjs/docs.nestjs.com/blob/sha-2020-03-13/{source}"
-        );
+        assert_eq!(versions[2].docs_base_url, "https://github.com/nestjs/docs.nestjs.com/blob/sha-2020-03-13/{source}");
     }
 
     #[test]
@@ -343,7 +341,9 @@ export class LoggingInterceptor { /* js */ }`;
             assert!(markdown.contains(expected), "missing {expected:?} in {markdown}");
         }
         assert!(!markdown.contains("/* js */"));
-        assert!(!re!(r"<\/?(?:div|p|h\d|code|strong|ul|li|a|span|pre|table|tr|td|blockquote|figure|img)\b").test(&markdown));
+        assert!(
+            !re!(r"<\/?(?:div|p|h\d|code|strong|ul|li|a|span|pre|table|tr|td|blockquote|figure|img)\b").test(&markdown)
+        );
     }
 
     #[test]
@@ -371,9 +371,18 @@ export class LoggingInterceptor { /* js */ }`;
     #[test]
     fn majors_cited_on_github_use_the_same_routes_as_the_current_one() {
         let dir = checkout(&[
-            ("content/interceptors.md", "### Interceptors\n\n#### Basics\n\nEach interceptor implements the intercept() method, which takes the execution context and a call handler."),
-            ("content/components.md", "### Providers\n\nProviders are a fundamental concept in Nest: many of the basic Nest classes may be treated as providers."),
-            ("content/discover/who-uses.md", "### Who is using Nest?\n\nMany companies use Nest in production, from small startups to large enterprises worldwide."),
+            (
+                "content/interceptors.md",
+                "### Interceptors\n\n#### Basics\n\nEach interceptor implements the intercept() method, which takes the execution context and a call handler.",
+            ),
+            (
+                "content/components.md",
+                "### Providers\n\nProviders are a fundamental concept in Nest: many of the basic Nest classes may be treated as providers.",
+            ),
+            (
+                "content/discover/who-uses.md",
+                "### Who is using Nest?\n\nMany companies use Nest in production, from small startups to large enterprises worldwide.",
+            ),
         ]);
         for base in ["https://github.com/x/blob/11.0.0/{source}", "https://docs.nestjs.com/"] {
             let source = VersionSource::new(11, DOCS_REPO, "11.0.0", &["content"], base);

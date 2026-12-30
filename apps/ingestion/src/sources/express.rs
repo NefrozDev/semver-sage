@@ -104,16 +104,14 @@ mod tests {
 
     #[test]
     fn drops_component_imports_but_not_code() {
-        let markdown =
-            "import Alert from '@components/Alert.astro';\nText\n```js\nimport express from 'express';\n```";
+        let markdown = "import Alert from '@components/Alert.astro';\nText\n```js\nimport express from 'express';\n```";
         assert_eq!(clean_mdx(markdown), "Text\n```js\nimport express from 'express';\n```");
     }
 
     #[test]
     fn indexes_1_and_2_from_the_framework_repo_then_3_to_5_from_the_site() {
         let versions = versions();
-        let all: Vec<_> =
-            versions.iter().map(|v| (&*v.version, &*v.repo, &*v.reference, &*v.docs_base_url)).collect();
+        let all: Vec<_> = versions.iter().map(|v| (&*v.version, &*v.repo, &*v.reference, &*v.docs_base_url)).collect();
         assert_eq!(
             all,
             [

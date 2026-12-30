@@ -25,11 +25,7 @@ const ADEV_CONTENT: &str = "adev/src/content/";
 const ADEV_NAV: &str = "adev/src/app/sub-navigation-data.ts";
 
 fn decode_entities(text: &str) -> String {
-    text.replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&amp;", "&")
+    text.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&")
 }
 
 fn language(attributes: &str) -> String {
@@ -123,7 +119,13 @@ fn release_versions(tags: &[ReleaseTag]) -> Vec<VersionSource> {
             2 => {
                 let paths = ANGULAR_IO_FOLDERS.map(|folder| format!("{ANGULAR_IO_DOCS}{folder}"));
                 let paths = paths.each_ref().map(String::as_str);
-                VersionSource::new(2, ANGULAR_IO_REPO, ANGULAR_IO_V2_COMMIT, &paths, "https://v2.angular.io/docs/ts/latest/")
+                VersionSource::new(
+                    2,
+                    ANGULAR_IO_REPO,
+                    ANGULAR_IO_V2_COMMIT,
+                    &paths,
+                    "https://v2.angular.io/docs/ts/latest/",
+                )
             }
             major if major <= LAST_AIO_MAJOR => {
                 VersionSource::new(major, REPO, &t.tag, &["aio/content/guide"], format!("https://v{major}.angular.io/"))
@@ -203,7 +205,8 @@ mod tests {
 
     #[test]
     fn turns_inline_code_tags_into_fences_and_decodes_entities() {
-        let out = clean_markdown("<code-example language=\"html\">\n&lt;input [formControl]=\"name\"&gt;\n</code-example>");
+        let out =
+            clean_markdown("<code-example language=\"html\">\n&lt;input [formControl]=\"name\"&gt;\n</code-example>");
         assert!(out.contains("```html\n<input [formControl]=\"name\">\n```"), "{out}");
     }
 

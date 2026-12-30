@@ -62,7 +62,11 @@ pub fn read(path: &Path) -> anyhow::Result<String> {
 }
 
 /// Loads every markdown page under the source's paths: the common case for docs repos.
-pub fn load_markdown_pages(checkout_dir: &Path, source: &VersionSource, repo: &MarkdownRepo) -> anyhow::Result<Vec<SourcePage>> {
+pub fn load_markdown_pages(
+    checkout_dir: &Path,
+    source: &VersionSource,
+    repo: &MarkdownRepo,
+) -> anyhow::Result<Vec<SourcePage>> {
     let mut files = Vec::new();
     for path in &source.paths {
         walk(&checkout_dir.join(path), repo.extensions, &mut files)?;
@@ -165,7 +169,10 @@ mod tests {
 
     #[test]
     fn frontmatter_fields_are_unquoted_and_accept_windows_line_ends() {
-        assert_eq!(frontmatter_field("---\r\nid: x\r\npermalink: 'docs/a.html'\r\n---\r\n", "permalink").as_deref(), Some("docs/a.html"));
+        assert_eq!(
+            frontmatter_field("---\r\nid: x\r\npermalink: 'docs/a.html'\r\n---\r\n", "permalink").as_deref(),
+            Some("docs/a.html")
+        );
         assert_eq!(frontmatter_field("---\ntitle: x\n---\n", "permalink"), None);
         assert_eq!(frontmatter_field("permalink: x", "permalink"), None);
     }
@@ -173,7 +180,8 @@ mod tests {
     #[test]
     fn loads_files_in_reading_order_whatever_their_encoding() {
         let text = "# T\n\nEnough text to be kept as a chunk of its own by the chunker, really: the shortest ones are dropped.";
-        let dir = checkout(&[("docs/Zlib.md", text), ("docs/_toc.md", text), ("docs/url.md", text), ("docs/x.txt", text)]);
+        let dir =
+            checkout(&[("docs/Zlib.md", text), ("docs/_toc.md", text), ("docs/url.md", text), ("docs/x.txt", text)]);
         std::fs::write(dir.path().join("docs/latin1.md"), [text.as_bytes(), b" \xE9t\xE9"].concat()).unwrap();
         let source = VersionSource::new("1", "a/b", "main", &["docs", "missing"], "");
         let pages = load_markdown_pages(dir.path(), &source, &MarkdownRepo::default()).unwrap();

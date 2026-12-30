@@ -7,7 +7,7 @@ on:
       - 'libs/**'
       - 'evals/**'
       - 'db/**'
-      - 'package-lock.json'
+      - 'Cargo.lock'
   push:
     branches: [main]
   workflow_dispatch:
@@ -46,6 +46,14 @@ jobs:
           cache: npm
       - run: npm install -g --ignore-scripts npm@11.6.0 && npm ci --ignore-scripts
 
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-evals-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: cargo-evals-
       - name: Cache models and docs checkouts
         uses: actions/cache@v4
         with:

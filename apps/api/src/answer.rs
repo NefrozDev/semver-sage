@@ -74,20 +74,14 @@ struct Found {
     answer_start: Option<String>,
 }
 
-async fn find(
-    retrieval: &dyn Retrieval,
-    request: &AskRequest,
-    indexed: &[IndexedVersion],
-) -> anyhow::Result<Found> {
+async fn find(retrieval: &dyn Retrieval, request: &AskRequest, indexed: &[IndexedVersion]) -> anyhow::Result<Found> {
     let question = request.question.as_str();
     if let Some((from, to)) = resolve_comparison(request, indexed) {
         // Search for the subject ("v-model"), not the comparison wording, which drags in migration pages.
         let topic = comparison_topic(question);
-        let (before, after) = try_join(
-            retrieval.search(&topic, &from, COMPARE_TOP_K),
-            retrieval.search(&topic, &to, COMPARE_TOP_K),
-        )
-        .await?;
+        let (before, after) =
+            try_join(retrieval.search(&topic, &from, COMPARE_TOP_K), retrieval.search(&topic, &to, COMPARE_TOP_K))
+                .await?;
         let citations: Vec<Citation> =
             before.into_iter().chain(after).zip(1..).map(|(citation, n)| Citation { n, ..citation }).collect();
         return Ok(Found {
@@ -255,7 +249,10 @@ mod tests {
     }
 
     fn tokens(events: &[AskEvent]) -> Vec<&str> {
-        events.iter().filter_map(|e| if let AskEvent::Token { text } = e { Some(text.as_str()) } else { None }).collect()
+        events
+            .iter()
+            .filter_map(|e| if let AskEvent::Token { text } = e { Some(text.as_str()) } else { None })
+            .collect()
     }
 
     fn vue(requested: Option<&str>, version: &str, source: ScopeSource) -> ResolvedScope {
@@ -278,7 +275,8 @@ mod tests {
 
     #[tokio::test]
     async fn streams_scope_citations_the_answer_and_done() {
-        let (retrieval, llm) = (Arc::new(FakeRetrieval::new(2)), Arc::new(FakeLlm::saying(&["Use ", "Vue.filter [1]."])));
+        let (retrieval, llm) =
+            (Arc::new(FakeRetrieval::new(2)), Arc::new(FakeLlm::saying(&["Use ", "Vue.filter [1]."])));
         let events = ask(&retrieval, &llm, "How do filters work in Vue 2?").await;
 
         assert_eq!(kinds(&events), ["scope", "citations", "token", "token", "done"]);

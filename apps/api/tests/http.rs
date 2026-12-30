@@ -1,5 +1,6 @@
 //! The API over real connections, with a fake identity service and a real Postgres for the
 //! sessions (`npm run db:up`, `TEST_DATABASE_URL`).
+#![allow(clippy::unwrap_used)]
 
 use std::{
     net::SocketAddr,
@@ -11,7 +12,11 @@ use std::{
     time::Duration,
 };
 
-use aws_lc_rs::{encoding::{AsDer, Pkcs8V1Der}, rsa::KeySize, signature::RsaKeyPair};
+use aws_lc_rs::{
+    encoding::{AsDer, Pkcs8V1Der},
+    rsa::KeySize,
+    signature::RsaKeyPair,
+};
 use axum::{
     Form, Json, Router,
     extract::State,
@@ -455,7 +460,8 @@ async fn never_returns_to_another_site() {
 #[tokio::test]
 async fn makes_cookies_secure_over_https() {
     let idp = Idp::honest().await;
-    let options = Options { issuer: idp.issuer.clone(), public_url: Some("https://sage.example"), ..Options::default() };
+    let options =
+        Options { issuer: idp.issuer.clone(), public_url: Some("https://sage.example"), ..Options::default() };
     let response = Api::start(options).await.get("/api/auth/login").await;
     assert!(set_cookies(&response)[0].contains("; Secure;"));
 }
@@ -685,8 +691,11 @@ async fn keeps_only_the_hash_of_a_session_and_sweeps_expired_ones() {
     let opened = sessions.open(&user, Some("sid"), now).await.unwrap();
     assert_eq!(opened.token.len(), 43);
     assert_eq!(opened.expires_at, datetime!(2020-12-08 12:00 UTC));
-    let stored: Vec<String> =
-        sqlx::query_scalar("SELECT token_hash FROM sessions WHERE sub = $1").bind(&user.sub).fetch_all(&pool).await.unwrap();
+    let stored: Vec<String> = sqlx::query_scalar("SELECT token_hash FROM sessions WHERE sub = $1")
+        .bind(&user.sub)
+        .fetch_all(&pool)
+        .await
+        .unwrap();
     let hash: String = Sha256::digest(&opened.token).iter().map(|b| format!("{b:02x}")).collect();
     assert_eq!(stored, [hash]);
 

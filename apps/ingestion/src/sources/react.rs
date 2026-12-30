@@ -28,8 +28,21 @@ fn branch_versions() -> [VersionSource; 3] {
 
 /// npm publish dates of 16.1.0 … 16.14.0 and 17.0.0 (`npm view react time`): React 16.N ends at index N.
 const RELEASES_AFTER_16_MINORS: [&str; 15] = [
-    "2017-11-09", "2017-11-28", "2018-03-29", "2018-05-24", "2018-09-06", "2018-10-23", "2018-12-20", "2019-02-06",
-    "2019-08-08", "2019-09-27", "2019-10-22", "2019-11-14", "2020-02-26", "2020-10-14", "2020-10-20",
+    "2017-11-09",
+    "2017-11-28",
+    "2018-03-29",
+    "2018-05-24",
+    "2018-09-06",
+    "2018-10-23",
+    "2018-12-20",
+    "2019-02-06",
+    "2019-08-08",
+    "2019-09-27",
+    "2019-10-22",
+    "2019-11-14",
+    "2020-02-26",
+    "2020-10-14",
+    "2020-10-20",
 ];
 
 /// React 16.0–16.14: reactjs.org (react.dev's history, same layout and URLs as 17) as it stood just
@@ -45,9 +58,8 @@ fn react16_versions(commit_at: CommitAt) -> anyhow::Result<Vec<VersionSource>> {
 /// GitHub (no hosted site left).
 fn legacy_versions(tags: &[ReleaseTag]) -> Vec<VersionSource> {
     // Security releases cut from old branches in October 2020, after the docs had left the repo.
-    let has_docs = |t: &ReleaseTag| {
-        matches!(t.major, 0 | 15) && !matches!((t.major, t.minor, t.patch), (0, 14, 10) | (15, 7, 0))
-    };
+    let has_docs =
+        |t: &ReleaseTag| matches!(t.major, 0 | 15) && !matches!((t.major, t.minor, t.patch), (0, 14, 10) | (15, 7, 0));
     latest_per_minor(tags, has_docs)
         .iter()
         .map(|t| {
@@ -137,7 +149,10 @@ mod tests {
 
     #[test]
     fn maps_files_to_routes_and_skips_translations() {
-        assert_eq!(legacy_url_path("docs/docs/02-displaying-data.md").as_deref(), Some("docs/docs/02-displaying-data.md"));
+        assert_eq!(
+            legacy_url_path("docs/docs/02-displaying-data.md").as_deref(),
+            Some("docs/docs/02-displaying-data.md")
+        );
         assert_eq!(legacy_url_path("docs/docs/02-displaying-data.zh-CN.md"), None);
         assert_eq!(legacy_url_path("docs/docs/10-addons.ko-KR.md"), None);
         assert_eq!(react_dev_url_path("src/content/reference/react/useState.md"), "reference/react/useState");
@@ -148,9 +163,17 @@ mod tests {
     fn loads_legacy_docs_with_github_anchors() {
         let body = "## Getting Started\n\nThe most basic thing you can do with a UI is display some data, and React keeps it in sync.";
         let dir = checkout(&[
-            ("docs/docs/02-displaying-data.md", &format!("---\nid: displaying-data\ntitle: Displaying Data\npermalink: displaying-data.html\n---\n\n{body}")),
+            (
+                "docs/docs/02-displaying-data.md",
+                &format!(
+                    "---\nid: displaying-data\ntitle: Displaying Data\npermalink: displaying-data.html\n---\n\n{body}"
+                ),
+            ),
             ("docs/docs/02-displaying-data.zh-CN.md", &format!("---\ntitle: 显示数据\n---\n\n{body}")),
-            ("docs/tips/03-if-else-in-JSX.md", "---\ntitle: If-Else in JSX\n---\n\n`if-else` statements do not work inside JSX because JSX is just syntactic sugar for function calls."),
+            (
+                "docs/tips/03-if-else-in-JSX.md",
+                "---\ntitle: If-Else in JSX\n---\n\n`if-else` statements do not work inside JSX because JSX is just syntactic sugar for function calls.",
+            ),
         ]);
         let pages = load_pages(dir.path(), &legacy_versions(&[release("0.14.8")])[0]).unwrap();
         assert_eq!(url_paths(&pages), ["docs/docs/02-displaying-data.md", "docs/tips/03-if-else-in-JSX.md"]);
@@ -160,8 +183,14 @@ mod tests {
     #[test]
     fn loads_reactjs_org_docs_by_permalink_and_skips_pages_without_one() {
         let dir = checkout(&[
-            ("content/docs/hooks-intro.md", "---\ntitle: Introducing Hooks\npermalink: docs/hooks-intro.html\n---\n\n## Video Introduction\n\n*Hooks* are a new addition in React 16.8. They let you use state without writing a class."),
-            ("content/docs/nav.md", "---\ntitle: Nav\n---\n\nNavigation data that is not a published page of the docs site at all."),
+            (
+                "content/docs/hooks-intro.md",
+                "---\ntitle: Introducing Hooks\npermalink: docs/hooks-intro.html\n---\n\n## Video Introduction\n\n*Hooks* are a new addition in React 16.8. They let you use state without writing a class.",
+            ),
+            (
+                "content/docs/nav.md",
+                "---\ntitle: Nav\n---\n\nNavigation data that is not a published page of the docs site at all.",
+            ),
         ]);
         let pages = load_pages(dir.path(), &react16_versions(&dated).unwrap()[8]).unwrap();
         assert_eq!(url_paths(&pages), ["docs/hooks-intro.html"]);

@@ -153,8 +153,16 @@ mod tests {
         assert_eq!(
             labels(&versions()),
             [
-                "0.2@v0.2.6", "0.4@v0.4.12", "0.6@v0.6.21", "0.8@v0.8.28", "0.10@v0.10.48", "0.12@v0.12.18",
-                "1@v1.8.4", "3@v3.3.1", "4@v4.9.1", "22@v22.11.0"
+                "0.2@v0.2.6",
+                "0.4@v0.4.12",
+                "0.6@v0.6.21",
+                "0.8@v0.8.28",
+                "0.10@v0.10.48",
+                "0.12@v0.12.18",
+                "1@v1.8.4",
+                "3@v3.3.1",
+                "4@v4.9.1",
+                "22@v22.11.0"
             ]
         );
     }
@@ -205,7 +213,11 @@ mod tests {
         for (heading, path, id) in [
             ("fs.readFile(path[, options], callback)", "doc/api/fs.md", "fs_fs_readfile_path_options_callback"),
             ("Class: fs.Dir", "doc/api/fs.md", "fs_class_fs_dir"),
-            ("Asynchronous process creation", "doc/api/child_process.md", "child_process_asynchronous_process_creation"),
+            (
+                "Asynchronous process creation",
+                "doc/api/child_process.md",
+                "child_process_asynchronous_process_creation",
+            ),
         ] {
             assert_eq!(legacy_id(heading, path), id);
         }

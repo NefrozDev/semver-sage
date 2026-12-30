@@ -1,9 +1,0 @@
-{
-  "name": "@semver-sage/ingestion",
-  "version": "0.0.1",
-  "private": true,
-  "dependencies": {
-    "@huggingface/transformers": "^4.3.1",
-    "pg": "^8.23.1"
-  }
-}

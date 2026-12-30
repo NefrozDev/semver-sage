@@ -22,10 +22,19 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-check-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: cargo-check-
       - run: npm install -g --ignore-scripts npm@11.6.0 && npm ci --ignore-scripts
       - run: npm run nx -- run-many -t lint test build
 
-  # Ingestion dedupe and version-filtered search against a real Postgres (fake docs, fake embedder).
+  # Against a real Postgres: ingestion dedupe and version-filtered search (fake docs, fake embedder),
+  # the API over HTTP with its sign-in sessions (fake identity service).
   integration:
     runs-on: ubuntu-latest
     env:
@@ -43,12 +52,15 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/cache@v4
         with:
-          node-version: 22
-          cache: npm
-      - run: npm install -g --ignore-scripts npm@11.6.0 && npm ci --ignore-scripts
-      - run: npm run nx -- run ingestion:integration
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-integration-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: cargo-integration-
+      - run: cargo test --locked -p semver-sage-ingestion --test ingest -p semver-sage-api --test http
 
   # Browser tests of the web app against a mocked API (no database or LLM needed).
   e2e:
@@ -109,6 +121,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm install -g --ignore-scripts npm@11.6.0 && npm ci --ignore-scripts
+        if: steps.config.outputs.skip != 'true'
+      - run: rustup component add llvm-tools && cargo install --locked cargo-llvm-cov@0.9.4
         if: steps.config.outputs.skip != 'true'
       - run: npm run test:coverage
         if: steps.config.outputs.skip != 'true'

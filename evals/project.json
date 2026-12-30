@@ -3,12 +3,72 @@
   "$schema": "../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "evals/src",
   "projectType": "application",
-  "tags": ["scope:server"],
+  "tags": [
+    "scope:server"
+  ],
+  "implicitDependencies": [
+    "server-core"
+  ],
   "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo build --release -p semver-sage-evals",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo test -p semver-sage-evals ",
+        "cwd": "{workspaceRoot}"
+      },
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/**/*.rs",
+        "{projectRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.lock",
+        "{workspaceRoot}/clippy.toml",
+        "{workspaceRoot}/rustfmt.toml",
+        "{workspaceRoot}/libs/server/core/**/*.rs",
+        "{workspaceRoot}/libs/server/core/Cargo.toml",
+        "{workspaceRoot}/db/migrations/*",
+        {
+          "runtime": "rustc --version"
+        }
+      ]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/**/*.rs",
+        "{projectRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.lock",
+        "{workspaceRoot}/clippy.toml",
+        "{workspaceRoot}/rustfmt.toml",
+        "{workspaceRoot}/libs/server/core/**/*.rs",
+        "{workspaceRoot}/libs/server/core/Cargo.toml",
+        "{workspaceRoot}/db/migrations/*",
+        {
+          "runtime": "rustc --version"
+        }
+      ],
+      "options": {
+        "commands": [
+          "cargo fmt -p semver-sage-evals --check",
+          "cargo clippy -p semver-sage-evals --all-targets -- -D warnings"
+        ],
+        "parallel": false,
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "eval": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsx --tsconfig evals/tsconfig.app.json evals/src/run.ts",
+        "command": "cargo run --release -p semver-sage-evals -- retrieval",
         "cwd": "{workspaceRoot}"
       }
     }

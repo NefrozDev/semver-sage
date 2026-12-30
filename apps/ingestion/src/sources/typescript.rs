@@ -64,10 +64,7 @@ pub fn versions(cache_dir: &Path) -> anyhow::Result<Vec<VersionSource>> {
             git_in(&history, &["rev-parse", BRANCH])?
         } else {
             let next_notes = format!("{notes}TypeScript {}.0.md", major + 1);
-            let added = git_in(
-                &history,
-                &["log", BRANCH, "--diff-filter=A", "--format=%H", "-1", "--", &next_notes],
-            )?;
+            let added = git_in(&history, &["log", BRANCH, "--diff-filter=A", "--format=%H", "-1", "--", &next_notes])?;
             if added.is_empty() {
                 continue;
             }
@@ -104,15 +101,13 @@ mod tests {
     fn snapshots_the_handbook_when_2_and_3_shipped() {
         let versions = handbook_versions(&dated).unwrap();
         assert_eq!(labels(&versions), ["1@sha-2016-09-22", "2@sha-2018-07-30"]);
-        assert_eq!(
-            versions[0].docs_base_url,
-            "https://github.com/microsoft/TypeScript-Handbook/blob/sha-2016-09-22/"
-        );
+        assert_eq!(versions[0].docs_base_url, "https://github.com/microsoft/TypeScript-Handbook/blob/sha-2016-09-22/");
     }
 
     #[test]
     fn finds_the_majors_that_have_release_notes() {
-        let files = "x/TypeScript 2.9.md\nx/TypeScript 5.10.md\nx/TypeScript 3.1.md\nx/TypeScript 5.0.md\nx/Overview.md";
+        let files =
+            "x/TypeScript 2.9.md\nx/TypeScript 5.10.md\nx/TypeScript 3.1.md\nx/TypeScript 5.0.md\nx/Overview.md";
         assert_eq!(Vec::from_iter(majors_with_notes(files)), [3, 5]);
     }
 

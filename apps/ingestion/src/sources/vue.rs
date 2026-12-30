@@ -14,7 +14,8 @@ const REPO: &str = "vuejs/vuejs.org";
 /// Hexo), Vue 3 in vuejs/docs (VitePress). Each only carries its latest docs, so they're indexed as
 /// 0.x minors (in `source/`; 0.11 and 0.12 still have a site) and majors "1", "2" and "3".
 pub fn versions() -> Vec<VersionSource> {
-    let legacy = |version, base: &str| VersionSource::new(version, REPO, version, &["source/guide", "source/api"], base);
+    let legacy =
+        |version, base: &str| VersionSource::new(version, REPO, version, &["source/guide", "source/api"], base);
     vec![
         legacy("0.10", &(github_blob_base(REPO, "0.10") + SOURCE_PLACEHOLDER)),
         legacy("0.11", "https://011.vuejs.org/"),
@@ -58,8 +59,7 @@ mod tests {
     #[test]
     fn indexes_0_10_to_3_in_order_each_cited_on_its_own_site() {
         let versions = versions();
-        let all: Vec<_> =
-            versions.iter().map(|v| (&*v.version, &*v.repo, &*v.reference, &*v.docs_base_url)).collect();
+        let all: Vec<_> = versions.iter().map(|v| (&*v.version, &*v.repo, &*v.reference, &*v.docs_base_url)).collect();
         assert_eq!(
             all,
             [
@@ -76,8 +76,14 @@ mod tests {
     #[test]
     fn maps_0x_files_to_the_same_routes_as_the_later_sites() {
         let dir = checkout(&[
-            ("source/guide/filters.md", "---\ntitle: Filters\n---\n\n## Filter Arguments\n\nSome filters can take arguments, separated by spaces from the filter name and each other."),
-            ("source/api/index.md", "---\ntitle: API\n---\n\n## Vue.extend\n\nCreate a subclass of the base Vue constructor, which can be instantiated with new."),
+            (
+                "source/guide/filters.md",
+                "---\ntitle: Filters\n---\n\n## Filter Arguments\n\nSome filters can take arguments, separated by spaces from the filter name and each other.",
+            ),
+            (
+                "source/api/index.md",
+                "---\ntitle: API\n---\n\n## Vue.extend\n\nCreate a subclass of the base Vue constructor, which can be instantiated with new.",
+            ),
         ]);
         let pages = load_pages(dir.path(), &versions()[0]).unwrap();
         assert_eq!(url_paths(&pages), ["api/", "guide/filters.html"]);
@@ -87,8 +93,14 @@ mod tests {
     #[test]
     fn maps_vue_1_files_to_their_routes_with_hexo_anchors() {
         let dir = checkout(&[
-            ("src/guide/computed.md", "---\ntitle: Computed Properties\n---\n\n## Computed Setter\n\nComputed properties are by default getter-only, but you can also provide a setter when you need it."),
-            ("src/api/index.md", "---\ntitle: API\n---\n\n## Vue.extend( options )\n\nCreate a subclass of the base Vue constructor. The argument should be an object containing component options."),
+            (
+                "src/guide/computed.md",
+                "---\ntitle: Computed Properties\n---\n\n## Computed Setter\n\nComputed properties are by default getter-only, but you can also provide a setter when you need it.",
+            ),
+            (
+                "src/api/index.md",
+                "---\ntitle: API\n---\n\n## Vue.extend( options )\n\nCreate a subclass of the base Vue constructor. The argument should be an object containing component options.",
+            ),
         ]);
         let pages = load_pages(dir.path(), &versions()[3]).unwrap();
         assert_eq!(url_paths(&pages), ["api/", "guide/computed.html"]);

@@ -1,23 +1,5 @@
 import { Framework } from './frameworks';
 
-/** A chunk of documentation, valid for a contiguous range of indexed versions. */
-export interface DocChunk {
-  /** sha256 of the normalized chunk (url path + section + text). */
-  hash: string;
-  framework: Framework;
-  /** Path of the source file inside the docs repo. */
-  sourcePath: string;
-  /** Path appended to the version's docs base URL, e.g. "guide/essentials/computed.html". */
-  urlPath: string;
-  pageTitle: string;
-  /** Heading trail inside the page, e.g. "Computed Caching vs. Methods". */
-  section: string;
-  anchor: string | null;
-  text: string;
-  firstVersion: string;
-  lastVersion: string;
-}
-
 export interface IndexedVersion {
   framework: Framework;
   version: string;

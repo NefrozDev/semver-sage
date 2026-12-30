@@ -107,8 +107,7 @@ fn read_json<T: DeserializeOwned>(path: &Path) -> anyhow::Result<T> {
 
 /// Every question of a folder's JSON files, in the order of their names.
 fn load_questions<T: DeserializeOwned>(dir: &str) -> anyhow::Result<Vec<T>> {
-    let mut files: Vec<PathBuf> =
-        fs::read_dir(dir)?.map(|entry| Ok(entry?.path())).collect::<std::io::Result<_>>()?;
+    let mut files: Vec<PathBuf> = fs::read_dir(dir)?.map(|entry| Ok(entry?.path())).collect::<std::io::Result<_>>()?;
     files.retain(|path| path.extension().is_some_and(|extension| extension == "json"));
     files.sort();
     let questions = files.iter().map(|path| read_json(path)).collect::<anyhow::Result<Vec<Vec<T>>>>()?;

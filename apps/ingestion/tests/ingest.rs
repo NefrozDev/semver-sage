@@ -1,4 +1,5 @@
 //! Ingestion, rebuild and search against a real Postgres (`npm run db:up`), without git or a model.
+#![allow(clippy::unwrap_used)]
 
 use std::{
     collections::HashMap,

@@ -62,7 +62,11 @@ pub fn list_branches(repo: &str) -> anyhow::Result<Vec<String>> {
     Ok(output.lines().filter_map(|line| Some(line.split_once("refs/heads/")?.1.trim().to_owned())).collect())
 }
 
-fn latest_per<K: Ord>(tags: &[ReleaseTag], keep: impl Fn(&ReleaseTag) -> bool, line: impl Fn(&ReleaseTag) -> K) -> Vec<ReleaseTag> {
+fn latest_per<K: Ord>(
+    tags: &[ReleaseTag],
+    keep: impl Fn(&ReleaseTag) -> bool,
+    line: impl Fn(&ReleaseTag) -> K,
+) -> Vec<ReleaseTag> {
     let mut latest: BTreeMap<K, &ReleaseTag> = BTreeMap::new();
     for tag in tags.iter().filter(|tag| keep(tag)) {
         let current = latest.entry(line(tag)).or_insert(tag);
@@ -128,10 +132,24 @@ fn commit_from_ls_remote(output: &str, reference: &str) -> Option<String> {
         .or_else(|| commit(format!("refs/heads/{reference}")))
 }
 
+/// Limits what a checkout writes to disk. Git expects folders and refuses the files it already knows
+/// (`doc/api.markdown` in a cached checkout) without `--skip-checks`; they come with their folder.
+fn narrow(dir: &Path, paths: &[String]) -> anyhow::Result<()> {
+    let mut args = vec!["sparse-checkout", "set", "--skip-checks"];
+    args.extend(paths.iter().map(String::as_str));
+    git_in(dir, &args)?;
+    Ok(())
+}
+
 /// Shallow, sparse checkout of `paths` at `reference` (branch, tag or commit SHA). Only the docs
 /// folders are materialized, which keeps checkouts small and avoids Windows path-length failures on
 /// unrelated files. Returns the checkout directory and the commit it points at.
-pub fn checkout_docs(cache_dir: &Path, repo: &str, reference: &str, paths: &[String]) -> anyhow::Result<(PathBuf, String)> {
+pub fn checkout_docs(
+    cache_dir: &Path,
+    repo: &str,
+    reference: &str,
+    paths: &[String],
+) -> anyhow::Result<(PathBuf, String)> {
     let label = if is_sha(reference) { &reference[..12] } else { reference };
     let dir = cache_dir.join(format!("{}@{label}", repo.replace('/', "__")));
     let cached = dir.join(".git").exists();
@@ -140,9 +158,7 @@ pub fn checkout_docs(cache_dir: &Path, repo: &str, reference: &str, paths: &[Str
         git_in(&dir, &["remote", "add", "origin", &remote(repo)])?;
     }
     // Narrow the checkout before fetching, so nothing outside `paths` is ever written to disk.
-    let mut sparse = vec!["sparse-checkout", "set"];
-    sparse.extend(paths.iter().map(String::as_str));
-    git_in(&dir, &sparse)?;
+    narrow(&dir, paths)?;
 
     // Fetching a commit the cache already holds can resend an identical pack, and git can't replace
     // its read-only twin on Windows ("unable to write file ... Permission denied"): skip the fetch.
@@ -171,6 +187,25 @@ pub fn release(version: &str) -> ReleaseTag {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn checks_out_a_single_file_again_from_the_cache() {
+        let repo = tempfile::tempdir().unwrap();
+        let dir = repo.path();
+        git_in(dir, &["init", "-q"]).unwrap();
+        for path in ["doc/api.markdown", "lib/big/file.js"] {
+            std::fs::create_dir_all(dir.join(path).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(path), "x").unwrap();
+        }
+        git_in(dir, &["add", "."]).unwrap();
+        git_in(dir, &["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "docs"]).unwrap();
+
+        for _ in 0..2 {
+            narrow(dir, &["doc/api.markdown".to_owned()]).unwrap();
+            assert!(dir.join("doc/api.markdown").exists());
+            assert!(!dir.join("lib").exists());
+        }
+    }
 
     #[test]
     fn peels_an_annotated_tag_to_its_commit() {

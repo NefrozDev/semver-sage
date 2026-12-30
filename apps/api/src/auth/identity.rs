@@ -9,16 +9,15 @@ use anyhow::{Context, ensure};
 use futures::{FutureExt, future::BoxFuture};
 use jsonwebtoken::jwk::JwkSet;
 use openidconnect::{
-    AdditionalClaims, AdditionalProviderMetadata, AuthorizationCode, Client, ClaimsVerificationError, ClientId,
-    ClientSecret, CsrfToken, EmptyExtraTokenFields, EndSessionUrl, HttpRequest, HttpResponse, IdTokenFields,
-    IssuerUrl, LanguageTag, LogoutRequest, Nonce, PkceCodeChallenge, PkceCodeVerifier, PostLogoutRedirectUrl,
-    ProviderMetadata, RedirectUrl, Scope, SignatureVerificationError, StandardErrorResponse, StandardTokenResponse,
+    AdditionalClaims, AdditionalProviderMetadata, AuthorizationCode, ClaimsVerificationError, Client, ClientId,
+    ClientSecret, CsrfToken, EmptyExtraTokenFields, EndSessionUrl, HttpRequest, HttpResponse, IdTokenFields, IssuerUrl,
+    LanguageTag, LogoutRequest, Nonce, PkceCodeChallenge, PkceCodeVerifier, PostLogoutRedirectUrl, ProviderMetadata,
+    RedirectUrl, Scope, SignatureVerificationError, StandardErrorResponse, StandardTokenResponse,
     core::{
         CoreAuthDisplay, CoreAuthPrompt, CoreAuthenticationFlow, CoreClaimName, CoreClaimType, CoreClientAuthMethod,
         CoreErrorResponseType, CoreGenderClaim, CoreGrantType, CoreJsonWebKey, CoreJweContentEncryptionAlgorithm,
-        CoreJweKeyManagementAlgorithm, CoreJwsSigningAlgorithm, CoreResponseMode, CoreResponseType,
-        CoreRevocableToken, CoreRevocationErrorResponse, CoreSubjectIdentifierType, CoreTokenIntrospectionResponse,
-        CoreTokenType,
+        CoreJweKeyManagementAlgorithm, CoreJwsSigningAlgorithm, CoreResponseMode, CoreResponseType, CoreRevocableToken,
+        CoreRevocationErrorResponse, CoreSubjectIdentifierType, CoreTokenIntrospectionResponse, CoreTokenType,
     },
 };
 use serde::{Deserialize, Serialize};
@@ -160,7 +159,8 @@ impl Identity {
     async fn discover(&self) -> anyhow::Result<Arc<Provider>> {
         let send = self.sender();
         let issuer = IssuerUrl::new(self.config.issuer.to_string())?;
-        let metadata = Metadata::discover_async(issuer, &send).await.context("The identity service cannot be reached")?;
+        let metadata =
+            Metadata::discover_async(issuer, &send).await.context("The identity service cannot be reached")?;
         let keys = serde_json::from_value(serde_json::to_value(metadata.jwks())?)?;
         Ok(Arc::new(Provider { metadata, keys, fetched: Instant::now() }))
     }

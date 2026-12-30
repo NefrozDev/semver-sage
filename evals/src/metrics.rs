@@ -51,9 +51,10 @@ pub fn score_item(item: &GoldenItem, results: &[Citation]) -> Scores {
     let top5 = &results[..results.len().min(5)];
     let rank = results.iter().position(|found| is_relevant(item, found));
     let within = |max: usize| f64::from(u8::from(rank.is_some_and(|rank| rank < max)));
-    let found = item.expect.iter().filter(|fragment| {
-        top5.iter().any(|found| same_version(item, found) && found.url.contains(fragment.as_str()))
-    });
+    let found = item
+        .expect
+        .iter()
+        .filter(|fragment| top5.iter().any(|found| same_version(item, found) && found.url.contains(fragment.as_str())));
     Scores {
         count: 1,
         hit1: within(1),

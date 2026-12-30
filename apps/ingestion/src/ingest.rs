@@ -166,12 +166,14 @@ pub async fn ingest_version(
     let live: Vec<(i64, String)> = match previous {
         None => vec![],
         Some(previous) => {
-            sqlx::query_as("SELECT id, hash FROM chunks WHERE framework = $1 AND last_version_num = $2 AND hash = ANY($3)")
-                .bind(framework)
-                .bind(previous)
-                .bind(&hashes)
-                .fetch_all(pool)
-                .await?
+            sqlx::query_as(
+                "SELECT id, hash FROM chunks WHERE framework = $1 AND last_version_num = $2 AND hash = ANY($3)",
+            )
+            .bind(framework)
+            .bind(previous)
+            .bind(&hashes)
+            .fetch_all(pool)
+            .await?
         }
     };
     let (extend_ids, live_hashes): (Vec<i64>, HashSet<String>) = live.into_iter().unzip();
@@ -258,8 +260,13 @@ pub async fn ingest_version(
     .await?;
     tx.commit().await?;
 
-    let stats =
-        IngestStats { pages: page_count, chunks: chunk_count, extended: extend_ids.len(), inserted: to_insert.len(), embedded };
+    let stats = IngestStats {
+        pages: page_count,
+        chunks: chunk_count,
+        extended: extend_ids.len(),
+        inserted: to_insert.len(),
+        embedded,
+    };
     println!(
         "{label}: done. {} unchanged (range extended), {} new rows, {} embedded",
         stats.extended, stats.inserted, stats.embedded

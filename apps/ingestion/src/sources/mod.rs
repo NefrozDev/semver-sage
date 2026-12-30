@@ -35,7 +35,13 @@ pub struct VersionSource {
 }
 
 impl VersionSource {
-    fn new(version: impl ToString, repo: &str, reference: &str, paths: &[&str], docs_base_url: impl Into<String>) -> Self {
+    fn new(
+        version: impl ToString,
+        repo: &str,
+        reference: &str,
+        paths: &[&str],
+        docs_base_url: impl Into<String>,
+    ) -> Self {
         Self {
             version: version.to_string(),
             repo: repo.to_owned(),
@@ -77,7 +83,11 @@ pub fn versions(framework: Framework, cache_dir: &Path) -> anyhow::Result<Vec<Ve
 }
 
 /// Reads and chunks every docs page from a checkout of `source`.
-pub fn load_pages(framework: Framework, checkout_dir: &Path, source: &VersionSource) -> anyhow::Result<Vec<SourcePage>> {
+pub fn load_pages(
+    framework: Framework,
+    checkout_dir: &Path,
+    source: &VersionSource,
+) -> anyhow::Result<Vec<SourcePage>> {
     match framework {
         Framework::Angular => angular::load_pages(checkout_dir, source),
         Framework::Express => express::load_pages(checkout_dir, source),

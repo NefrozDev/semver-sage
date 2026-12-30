@@ -250,10 +250,9 @@ fn below_baseline(production: &Measured, baseline: &Baseline) -> Vec<String> {
     let mut failures = vec![];
     for (framework, expected) in &baseline.frameworks {
         let Some(actual) = production.by_framework.get(framework) else { continue };
-        for (metric, actual, expected) in [
-            ("hit5", actual.hit5, expected.hit5),
-            ("reciprocalRank", actual.reciprocal_rank, expected.reciprocal_rank),
-        ] {
+        for (metric, actual, expected) in
+            [("hit5", actual.hit5, expected.hit5), ("reciprocalRank", actual.reciprocal_rank, expected.reciprocal_rank)]
+        {
             if actual < expected - baseline.tolerance {
                 failures.push(format!("{} {metric}: {actual:.3} < baseline {expected:.3}", framework.id()));
             }
