@@ -1,4 +1,4 @@
-use std::fmt::Display;
+use std::{fmt::Display, io::IsTerminal};
 
 use anyhow::bail;
 use clap::{Parser, Subcommand};
@@ -172,6 +172,7 @@ async fn main() -> anyhow::Result<()> {
     let command = Cli::parse().command;
     let config = ServerConfig::from_env();
     tracing_subscriber::fmt()
+        .with_ansi(std::io::stdout().is_terminal())
         .with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
         .init();
     let pool = create_pool(&config.database_url)?;
