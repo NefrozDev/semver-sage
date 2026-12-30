@@ -110,7 +110,8 @@ and never misses a neighbour, and the index was the largest object in the databa
 ## Quick start
 
 Prerequisites: Node 22+, Docker and, outside Docker, [Rust](https://rustup.rs)
-(`rust-toolchain.toml` picks the version).
+(run `rustup toolchain install` once in the repo:
+`rust-toolchain.toml` picks the version).
 
 **Everything in Docker** (app on http://localhost:8080):
 

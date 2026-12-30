@@ -31,6 +31,8 @@ jobs:
           key: cargo-check-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
           restore-keys: cargo-check-
       - run: npm install -g --ignore-scripts npm@11.6.0 && npm ci --ignore-scripts
+      # Nx starts several cargo commands at once, and each would try to install the toolchain.
+      - run: rustup toolchain install --no-self-update
       - run: npm run nx -- run-many -t lint test build
 
   # Against a real Postgres: ingestion dedupe and version-filtered search (fake docs, fake embedder),
