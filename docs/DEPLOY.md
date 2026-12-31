@@ -1,6 +1,6 @@
 # Hosted demo (free tiers)
 
-The whole app runs as one container (`app` target in the `Dockerfile`): the NestJS API also serves
+The whole app runs as one container (`app` target in the `Dockerfile`): the Rust API also serves
 the Angular build. A free deployment needs three pieces:
 
 | Piece    | Free option                                   | Why                                                      |
@@ -66,3 +66,22 @@ tens of milliseconds, so answer speed is down to the LLM provider.
 `docker compose up -d --build` runs Postgres, migrations, Ollama (pulls `LLM_MODEL` on first start)
 and the app on http://localhost:8080. Ingest docs with
 `docker compose run --rm ingestion ingest vue` (or `all`).
+
+## On a small server
+
+Compiling needs more memory than a small VPS has, so the server only pulls the image CI publishes
+from `main`. In the server's `.env`:
+
+```sh
+APP_IMAGE=ghcr.io/nefrozdev/semver-sage:latest
+```
+
+Then, with the compose files the server uses:
+
+```sh
+docker compose pull migrate app
+docker compose run --rm migrate
+docker compose up -d --no-deps app
+```
+
+`APP_IMAGE` also takes a commit's tag, to pin a version or to go back to one.

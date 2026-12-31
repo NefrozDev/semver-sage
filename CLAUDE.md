@@ -38,26 +38,29 @@ The fonts are served by the app itself (Fontsource packages, listed in `styles` 
 address to Google without consent. The page loads nothing from any other origin.
 
 ## Tech stack
-- **Monorepo:** Nx (integrated, `angular-monorepo` preset)
+- **Monorepo:** Nx (integrated, `angular-monorepo` preset); the backend is a Cargo workspace whose
+  crates live in the same project folders, with Nx targets that call `cargo`
 - **Frontend:** Angular 22 (SCSS, esbuild, no SSR, signals): `apps/web`
-- **API:** NestJS: `apps/api` (served at `http://localhost:3000/api`, proxied from web)
-- **Ingestion:** plain Node.js CLI: `apps/ingestion` (git checkout → chunk → embed → store)
-- **Libraries:** `libs/shared/types` (types, framework/version detection), `libs/server/core`
-  (config, DB, embedder, retriever, LLM providers, prompts)
+- **API:** Rust, axum: `apps/api` (served at `http://localhost:3000/api`, proxied from web)
+- **Ingestion:** Rust CLI (clap): `apps/ingestion` (git checkout → chunk → embed → store)
+- **Libraries:** `libs/shared/types` (TypeScript, for the web app: API types, package.json detection),
+  `libs/server/core` (Rust: config, DB, question detection, embedder, retriever, LLM providers,
+  prompts). `libs/server/core/src/types.rs` mirrors `libs/shared/types/src/lib/types.ts`: change
+  both (`apps/api-e2e` checks them against each other)
 - **Database:** Postgres + pgvector (Docker Compose); exact vector search, no ANN index
-- **Embeddings:** bge-small-en-v1.5 (384d) via transformers.js, in process
+- **Embeddings:** bge-small-en-v1.5 (384d) q8 ONNX via ONNX Runtime (`ort`), in process
 - **LLM:** Ollama locally (llama3.2:3b); provider adapter so an OpenAI-compatible free tier or
   bring-your-own-key can be plugged in for a hosted demo
 - **CI:** GitHub Actions (lint/test/build, integration, Playwright, SonarQube, RAG evals, weekly
   re-ingest)
-- **Tests:** Vitest everywhere (unit, integration against a test database, API end-to-end in
-  `apps/api-e2e`), Playwright for browser end-to-end (`apps/web-e2e`, mocked API), golden-set
+- **Tests:** `cargo test` for the backend (unit, integration against a test database), Vitest for the
+  web app and the API end-to-end tests (`apps/api-e2e`), Playwright for browser end-to-end (`apps/web-e2e`, mocked API), golden-set
   evals (`evals/`)
 - **Code quality:** SonarQube Cloud (free organization), scanned from CI; no self-hosted server
 
-## Data sources (one adapter per framework in `apps/ingestion/src/sources/`)
+## Data sources (one module per framework in `apps/ingestion/src/sources/`)
 Docs repos without release tags are indexed from **dated snapshots**: the repo as it stood just
-before the next release (`commitBefore` in `git.ts`, `snapshotSources` in `sources/snapshots.ts`;
+before the next release (`commit_before` in `git.rs`, `snapshot_sources` in `sources/snapshots.rs`;
 dates are hardcoded npm publish dates).
 - Node.js: `nodejs/node` → `doc/api/`: last tag of the stable 0.x lines (0.2 is one page,
   `doc/api.markdown`; 0.4–0.12), then of each major (1–3 are io.js, cited on iojs.org)
@@ -70,7 +73,7 @@ dates are hardcoded npm publish dates).
   each only holds its latest docs
 - Angular: `angular/angular` at major tags (`aio/content/guide`, later `adev/...`); Angular 2 from
   the old `angular/angular.io` repo at a fixed commit; there is no Angular 3
-- Next.js: 1–8 are the README at each major's last tag (`readmePath`: renamed, then moved to
+- Next.js: 1–8 are the README at each major's last tag (`readme_path`: renamed, then moved to
   `packages/next/` in 8), one page with URL path `readme`; `vercel/next.js` → `docs/` at tags from 9
   (1–12 cited on GitHub)
 - Nuxt: `nuxt/docs` snapshot before 2.0.0 (1, cited on GitHub) + `nuxt/website-v2` (2) +
@@ -78,11 +81,11 @@ dates are hardcoded npm publish dates).
 - Express: 1–2 from `expressjs/express` `docs/*.md` at tags 1.0.8/2.5.11 (cited on GitHub);
   `expressjs/expressjs.com` `main`, per-major folders (`/en/3x`, `/4x`, `/5x`)
 - NestJS: `nestjs/docs.nestjs.com`: master snapshots for 4–9 (4 from the Angular page templates
-  `src/app/homepage/pages`, converted by `nestHtmlToMarkdown` with code from the components' getters;
+  `src/app/homepage/pages`, converted by `html_to_markdown` with code from the components' getters;
   markdown from February 2019), one branch per past major from 10, master for the latest. Every
   version uses the docs.nestjs.com route as URL path; GitHub-cited ones link the file via `{source}`
-- A version's base URL may hold a `{source}` placeholder (`SOURCE_PLACEHOLDER`, `citationUrl` in
-  `retriever.ts`): the citation links the chunk's source file instead of base + URL path, so a site
+- A version's base URL may hold a `{source}` placeholder (`SOURCE_PLACEHOLDER`, `citation_url` in
+  `retriever.rs`): the citation links the chunk's source file instead of base + URL path, so a site
   route can stay the URL path (and dedupe) for versions only on GitHub
 - Svelte: `sveltejs/v2.svelte.dev` (archived old site: snapshot for 1, head for 2, on GitHub) +
   `sveltejs/svelte` at tags (`v3.x`, `svelte@5.x`)
@@ -100,7 +103,7 @@ Most pages barely change between versions, so each chunk is stored and embedded 
 - Query filter: `first_version_num <= v AND last_version_num >= v`.
 - Each **major** is indexed at its newest release, except React 0.x/15.x/16.x, Node 0.x and Vue 0.x
   (one version per minor). A bare major in a request ("React 16", "16.x") maps to the newest indexed version of that
-  major (`requestedVersionNum` in `scope.ts`), an exact one to the closest indexed version below.
+  major (`requested_version_num` in `scope.rs`), an exact one to the closest indexed version below.
 - Adding an older or in-between version needs `rebuild <fw>` (re-ingests in order, reusing
   embeddings parked in `embedding_reuse`).
 
@@ -110,12 +113,12 @@ restricted to that version → top 6 → LLM answer with citations, streamed (SS
 
 **"Since when?" mode** (added 2026-10-28, after "When did interceptors arrive in NestJS?" got "12"
 in prod: the search only saw the latest version and chunk ranges say when a text appeared, not the
-feature). `isSinceWhenQuestion` / `sinceTopics` (shared types) → `Retriever.searchHistory`
-(`retrieval/history.ts`): top 60 vector hits over all versions ≤ scope; evidence = within 0.07 of
+feature). `is_since_when_question` / `since_topics` (`detect.rs`) → `Retriever::search_history`
+(`history.rs`): top 60 vector hits over all versions ≤ scope; evidence = within 0.07 of
 the best AND naming the subject (in a title, else in the text; product names like "Angular
 Elements" tried first); then a literal search for older evidence on the same pages, and on any page
 for API names (`getServerSideProps`). Oldest evidence + closest hits (one per section and version),
-oldest first. The API writes the verdict line itself (`sinceAnswerStart`: "**Since Node.js 16.**",
+oldest first. The API writes the verdict line itself (`since_answer_start`: "**Since Node.js 16.**",
 "**At least since NestJS 4**, the oldest docs indexed.") and the 3B LLM only describes the oldest
 excerpt: asked how a feature "evolved", it invented milestones. The verdict is sent with the LLM's
 first token (or alone if the LLM fails): sent before it, the UI switched to "speaking" while the
@@ -129,6 +132,13 @@ cost recall on large scopes; one version is at most ~6k chunks). Record:
 `evals/results/hybrid-rerank-ablation.md`.
 
 ## Current state
+Since 2026-12-30 the whole backend is Rust (branch `claude/trusting-pasteur-kqokp3`): API, ingestion,
+evals and server core replaced their NestJS/Node.js versions in one change, to use less memory and
+disk; measures in `docs/rust-footprint.md`, design in `docs/superpowers/`. Nothing else moved: same
+database (no migration), environment variables, routes, cookies, commands and model files, so going
+back is redeploying the previous image. Chunks, scopes, prompts and embeddings were compared with
+the TypeScript code's before it was removed: identical (embeddings: cosine ≥ 0.999999).
+
 PRs #1–#10 are merged into `main` (#7 `feat/answer-robustness`: SSE keep-alive, ingestion
 typecheck fix, "since when?" mode, NestJS URL fix, round 3 of older docs; #8
 `fix/since-when-followups`: Sonar S8786 in the Nest 4 converter, "never stops talking" fix; #10
@@ -149,26 +159,33 @@ Nuxt 1–4, React 0.3–19 (35 versions: every 0.x, 15.x and 16.x minor, then 17
 TypeScript 1–6, Vue 0.10/0.11/0.12 + 1–3: every framework back to its oldest docs we know of
 (NestJS 1–3 had no docs site; Express 1.0.8 docs are the oldest in its repo). Evals: hit@5 95.9%,
 MRR 0.844 (at baseline); "since when?" 64/64. AngularJS questions get a fixed "AngularJS is a
-separate framework" answer (`notices.ts`), no search or LLM.
+separate framework" answer (`notices.rs`), no search or LLM.
 - `docker-compose.yml`: full stack (Postgres, migrate, Ollama + model pull, app on :8080);
-  `ingestion` service under the `tools` profile. `Dockerfile` targets: `ingestion`, `app` (last).
+  `ingestion` service under the `tools` profile. `Dockerfile` targets: `ingestion`, `app`
+  (last; distroless, no shell: `migrate` runs the app image with the `migrate` argument).
 - `db/migrations/`: 001 `doc_versions` + deduplicated `chunks`, 002 `embedding_reuse`, 003 drop
   full-text, 004 drop the HNSW index.
-- `libs/server/core`: config (`.env` via `process.loadEnvFile`), pg pool, migrations, `Embedder`,
-  `Retriever` (exact vector search + version filter; `versionFilter: false` is the eval baseline),
+- `libs/server/core`: config (`.env` via `dotenvy`), sqlx pool, migrations (compiled into the
+  binaries), `Embedder`,
+  `Retriever` (exact vector search + version filter; `search_unfiltered` is the eval baseline),
   scope/comparison resolution, LLM providers (Ollama, OpenAI-compatible), prompts, fixed notices.
+  `create_pool` turns named prepared statements off: their generic plan made searches 7x slower.
+  `js.rs` (`re!`, `trim`, `truncate_utf16`…) keeps the JavaScript meaning of regexes, white space and
+  lengths: the index was built with it, and a chunk's hash depends on it. `embed.rs` cuts long texts
+  like transformers.js did (after `[SEP]` is added): changing it means re-embedding everything.
 - `apps/ingestion`: CLI (`migrate | versions <fw> | ingest <fw|all> | rebuild <fw> | reset <fw> |
   status`). Checkouts are sparse and accept any ref incl. SHAs (needed on Windows: path-length
   limits); a cached checkout already at the remote commit (`git ls-remote`) is not re-fetched
-  (on Windows git can't overwrite an identical read-only pack). `ingest.ts` takes the checkout as an
-  option so tests can swap it.
-- `apps/api/src/app/auth`: sign-in with the Synapse account (OpenID Connect, confidential client
-  `semver-sage`, code flow + PKCE via `openid-client`; config from `PUBLIC_URL`, `OIDC_ISSUER`,
+  (on Windows git can't overwrite an identical read-only pack). Files are allowed among the
+  sparse paths (`--skip-checks`; Node 0.2 is one file). `ingest.rs` takes the docs source as a trait
+  so tests can swap it.
+- `apps/api/src/auth`: sign-in with the Synapse account (OpenID Connect, confidential client
+  `semver-sage`, code flow + PKCE via the `openidconnect` crate; config from `PUBLIC_URL`, `OIDC_ISSUER`,
   `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, defaults = synapse-auth's development clients file).
   `GET /api/auth/login|callback|session`, `POST /api/auth/logout` (Origin/Referer must be
   `PUBLIC_URL`), and two server-to-server calls from the identity service:
   `backchannel-logout` (logout token) and `account-deleted` (signed `application/secevent+jwt`
-  notice, read as text in `main.ts`), both checked with `jose` against the service's keys.
+  notice, `Body::Notice` in `http.rs`), both checked with `jsonwebtoken` against the service's keys.
   Sessions: migration 005 `sessions` (SHA-256 of the cookie token, sub, username, oidc_sid; 30
   days), the only personal data kept. The web's `account-menu` shows "Sign in" or "Signed in as
   …", Account, Sign out; it renders nothing while the API is down. `/api/auth/session` always
@@ -185,7 +202,8 @@ separate framework" answer (`notices.ts`), no search or LLM.
   mailcow network (its clients file), and the app reaches the service through its public URL.
 - `apps/api`: `POST /api/ask` (SSE: scope → citations → tokens → done; compare mode adds a
   `compare` scope, "since when?" mode a `history` one and the verdict with the LLM's first token),
-  request validation, throttled per IP; the LLM is injected (`LLM_PROVIDER`);
+  request validation (`ask.rs`), the answer itself (`answer.rs`), throttled per IP
+  (`throttle.rs`, in memory); retrieval and LLM are traits, faked in tests;
   serves the web build when `STATIC_DIR` is set. Sends `: ping` SSE comments every 15 s: nginx
   (60 s `proxy_read_timeout`) was cutting streams at 62 s while a cold model warmed up. Measured
   in prod through nginx after the fix (2026-10-27, cold llama3.2:3b): first token at 182 s, answer
@@ -204,11 +222,10 @@ separate framework" answer (`notices.ts`), no search or LLM.
   evidence first), `npm run eval:since [--assert]` → `evals/results/since.md`. The CI eval job
   ingests Vue only and runs both.
 - Tests:
-  - unit specs next to the code;
-  - integration `apps/ingestion/src/*.int.spec.ts` (`vitest.integration.config.mts`;
-    global-setup creates + migrates `semver_sage_test` from `TEST_DATABASE_URL`; fakes in
-    `src/testing/fakes.ts`). `src/testing/` belongs to `tsconfig.spec.json`, not the app config:
-    Vite's `tsconfigPaths` resolves `@semver-sage/*` through the tsconfig that includes a file;
+  - unit tests next to the code (`mod tests` in Rust, `*.spec.ts` in TypeScript);
+  - integration (`npm run test:integration`): `apps/ingestion/tests/ingest.rs` and
+    `apps/api/tests/http.rs` (HTTP, sessions, a fake identity service that signs real tokens). Each
+    creates and migrates its own database next to `TEST_DATABASE_URL`;
   - `apps/api-e2e` (Vitest against the running API; no LLM needed);
   - `apps/web-e2e` (Playwright, `/api` mocked via `page.route`; served from the
     production build by `static-server.mjs`).
@@ -220,14 +237,14 @@ separate framework" answer (`notices.ts`), no search or LLM.
     Screen readers and the wording of texts still need a manual check. `privacy.spec.ts` fails
     if any state requests another origin than the app's, and checks the fonts come from it;
     `static-server.mjs` serves `.woff2`/`.woff` with their font types.
-  The Vitest Nx plugin only infers `test` from `vitest.config.*`, so the integration and e2e
-  configs have other names on purpose.
-- Coverage: `npm run test:coverage` (unit + integration) -> `coverage/**/lcov.info`, ~62% lines
-  merged (2026-10-25). Weakest: `evals` 12%, `apps/api` 54%, ingestion CLI and git checkout.
+  The Vitest Nx plugin only infers `test` from `vitest.config.*`, so the e2e config has another name
+  on purpose.
+- Coverage: `npm run test:coverage` (unit + integration; needs Postgres and
+  `cargo install cargo-llvm-cov`) -> `coverage/lcov.merged.info` (TypeScript), `coverage/rust.info`.
 - SonarQube Cloud (org `nefrozdev`, project `NefrozDev_semver-sage`, public, so issues can be read
   from `https://sonarcloud.io/api/issues/search?componentKeys=NefrozDev_semver-sage` without a
-  token; add `&pullRequest=N` for a PR): keys in `sonar-project.properties`; `test:coverage` ends
-  with `tools/merge-coverage.mjs` (lcov with repo-relative paths); CI scans with
+  token; add `&pullRequest=N` for a PR): keys in `sonar-project.properties`; `test:coverage` runs
+  `tools/merge-coverage.mjs` (lcov with repo-relative paths); CI scans with
   `SonarSource/sonarqube-scan-action` pinned by SHA. CI analysis needs the `SONAR_TOKEN` secret
   and Automatic Analysis off; until then only Automatic Analysis runs (no coverage, and it
   ignores `sonar-project.properties`, so `.github/`, `Dockerfile` and e2e files get analyzed too).
@@ -263,15 +280,14 @@ separate framework" answer (`notices.ts`), no search or LLM.
    milestones until it was restricted to the oldest excerpt; "NestJS 12 interceptors are global by
    default" in a normal answer). A stronger free hosted model (Groq, OpenAI-compatible provider
    already supported) would also remove the cold start; the user's call (API key, external service).
-3. Cold-start latency on the VPS: 182 s to the first token. Ollama sends response headers with
-   the first token and Node's fetch (undici) gives up after 300 s without headers, so compare mode
-   (longer prompts) or a busy box could fail with a headers timeout. Options: an undici `Agent`
-   with a longer `headersTimeout` for the LLM call; keeping the model loaded (`keep_alive`, ~2 GB
-   of RAM on a box shared with the mail server: the user's call); a smaller/faster model.
+3. Cold-start latency on the VPS: 182 s to the first token. (Node's 300 s limit on response headers
+   is gone with the Rust client, which waits as long as the browser does.) Options: keeping the model
+   loaded (`keep_alive`, ~2 GB of RAM on a box shared with the mail server: the user's call); a
+   smaller/faster model.
 4. Exact-identifier misses (`req.params`, `useSeoMeta`): a cheap identifier match on top of
    vector search, without bringing back the reranker; measure with the evals. The "since when?"
    search already does a literal match for API names; the same idea could serve here.
-5. Raise coverage where it's thin: API module wiring, eval runner, ingestion CLI.
+5. Halve the embeddings on disk with pgvector's `halfvec(384)`: a migration, to measure with the evals.
 6. Index migration guides kept in separate repos (Vue 3) for "what replaced X" questions.
 7. Keep the production index fresh: `reingest.yml` can't reach the prod Postgres (bound to the
    VPS's localhost), so new releases need the local ingest + dump/restore below; decide whether
@@ -285,7 +301,7 @@ separate framework" answer (`notices.ts`), no search or LLM.
   `npm run ingestion -- status`
 - Run web + api: `npm start` (= `npx nx run-many -t serve -p web api`)
 - Full stack in Docker: `docker compose up -d --build`
-- Tests: `npm test`; integration: `npx nx run ingestion:integration` (needs `npm run db:up`);
+- Tests: `npm test`; integration: `npm run test:integration` (needs `npm run db:up`);
   browser E2E: `npm run e2e`; API E2E: `npx nx e2e api-e2e`; evals: `npm run eval`
 - Coverage: `npm run test:coverage` (SonarQube Cloud scans from CI only)
 - Refresh the production index (schemas must match): ingest locally (`rebuild <fw>` for older
@@ -299,17 +315,21 @@ separate framework" answer (`notices.ts`), no search or LLM.
   `PUBLIC_URL=https://semversage.synapseengineering.dev`,
   `OIDC_ISSUER=https://auth.synapseengineering.dev/oidc` and `OIDC_CLIENT_SECRET` (=
   `SEMVER_SAGE_CLIENT_SECRET` of synapse-auth's `.env`) to `~/semver-sage/.env`; migration 005 needs
-  `build migrate app`, `run --rm migrate`, then `up -d --no-deps app` (both compose files each time).
-- Deploy code to prod: on `ovh-vps` in `~/semver-sage`, check out the branch, then
-  `docker compose -f docker-compose.yml -f docker-compose.mailcow.yml build app` and
-  `... up -d --no-deps app` (both files, or the app loses its mailcow-network alias used by nginx).
+  `run --rm migrate`, then `up -d --no-deps app` (both compose files each time).
+- Deploy code to prod: never compile Rust there (2 vCPU, 3.7 GB shared with the mail server). On
+  `main`, `.github/workflows/images.yml` publishes `ghcr.io/nefrozdev/semver-sage` (`latest` and the
+  commit); `APP_IMAGE` in `~/semver-sage/.env` names the one to run. On `ovh-vps`, `git pull`, then
+  with both files (`docker compose -f docker-compose.yml -f docker-compose.mailcow.yml`, or the app
+  loses its mailcow-network alias used by nginx): `pull app`, `run --rm migrate`,
+  `up -d --no-deps app`. To go back: another `APP_IMAGE`, then `up -d --no-deps app`.
 - Remote work from this Windows/PowerShell machine: upload scripts with `scp` and run them as files
   (`bash file < /dev/null`); don't pipe into `ssh ... bash -s` (a `docker exec -i` inside swallows
   the rest of the script) and don't inline nested quotes (PowerShell 5.1 mangles `\"`). Run long
   jobs under `nohup` with a log.
 - Commits: no Co-Authored-By / AI attribution lines (user preference).
 
-Environment: Windows, Node 24.15 (was 22.15 until 2026-10-27). GitHub CLI (`gh`) is not installed.
+Environment: Windows, Node 24.15 (was 22.15 until 2026-10-27), Rust from `rust-toolchain.toml`
+(rustup installs it on the first `cargo`; needs the Visual Studio C++ build tools). GitHub CLI (`gh`) is not installed.
 `web:test` failing locally with "Vitest failed to find the runner" (CI green) means
 `NX_WORKSPACE_ROOT_PATH` holds a lowercase drive (`c:\Dev\...`, inherited from VS Code): Nx hands
 it to Angular's unit-test builder, Node then loads `@vitest/runner` twice (`file:///c:/` and

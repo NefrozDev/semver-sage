@@ -6,8 +6,10 @@ ask "how did filters work in Vue 2?", "since when does Node have fetch?" or "wha
 v-model between Vue 2 and 3?", or upload your `package.json`, and the sage answers for what you
 actually have installed.
 
-Runs 100% locally and for free: Postgres + pgvector, a local embedding model (transformers.js) and a
-local LLM via Ollama. Any OpenAI-compatible API can replace the LLM.
+Runs 100% locally and for free: Postgres + pgvector, a local embedding model (ONNX Runtime) and a
+local LLM via Ollama. Any OpenAI-compatible API can replace the LLM. The
+backend is written in Rust: what that changed in memory and disk is measured in
+[docs/rust-footprint.md](docs/rust-footprint.md).
 
 **Indexed (138 docs versions, 10 frameworks, back to each one's oldest docs):** Angular 2–22 ·
 Express 1–5 · NestJS 4–12 · Next.js 1–16 · Node.js 0.2–26 (the stable 0.x lines, then every
@@ -107,7 +109,9 @@ and never misses a neighbour, and the index was the largest object in the databa
 
 ## Quick start
 
-Prerequisites: Node 22+ and Docker.
+Prerequisites: Node 22+, Docker and, outside Docker, [Rust](https://rustup.rs)
+(run `rustup toolchain install` once in the repo:
+`rust-toolchain.toml` picks the version).
 
 **Everything in Docker** (app on http://localhost:8080):
 
@@ -135,10 +139,10 @@ takes a few minutes. Framework ids: `angular express nestjs nextjs node nuxt rea
 | Path                | What                                                                         |
 | ------------------- | ---------------------------------------------------------------------------- |
 | `apps/web`          | Angular UI: animated sage, RPG dialog box, citations, compare mode, package.json upload |
-| `apps/api`          | NestJS: `POST /api/ask` (SSE), `GET /api/versions`, `GET /api/health`, sign-in under `/api/auth`; serves the web build in Docker |
-| `apps/ingestion`    | CLI: docs repo → chunks → embeddings → Postgres, one source adapter per framework |
-| `libs/shared/types` | API types, framework metadata, version encoding, question/comparison/package.json detection |
-| `libs/server/core`  | Config, DB, migrations, embedder, retriever, LLM providers, prompts, notices |
+| `apps/api`          | Rust (axum): `POST /api/ask` (SSE), `GET /api/versions`, `GET /api/health`, sign-in under `/api/auth`; serves the web build in Docker |
+| `apps/ingestion`    | Rust CLI: docs repo → chunks → embeddings → Postgres, one source adapter per framework |
+| `libs/shared/types` | TypeScript, for the web app: API types, framework metadata, version encoding, package.json detection |
+| `libs/server/core`  | Rust, for the three programs: config, DB, migrations, question detection, embedder, retriever, LLM providers, prompts, notices |
 | `evals`             | Golden questions, retrieval metrics, pipeline ablation, answer checks        |
 | `db/migrations`     | SQL migrations                                                               |
 | `docs/DEPLOY.md`    | Free hosted demo: Hugging Face Spaces + Neon + Groq                          |
@@ -150,7 +154,7 @@ Engineering app, served by the [synapse-auth](https://github.com/NefrozDev/synap
 service. Asking questions never needs it: signing in only shows who is signed in, with links to the
 account page and to sign out of every app at once.
 
-The API is a confidential OpenID Connect client (code flow with PKCE, `openid-client`). Once the
+The API is a confidential OpenID Connect client (code flow with PKCE, `openidconnect` crate). Once the
 service vouches for someone, the API opens its own session: an HttpOnly cookie whose SHA-256 sits
 in the `sessions` table with the account id, the username and the identity session id. That is all
 Semver Sage keeps. The identity service calls back server to server when a session ends anywhere
@@ -174,8 +178,8 @@ npm run ingestion -- reset <framework>
 Adapters discover releases from git tags, branches or history (newest release per major), so new
 majors are picked up automatically; already-ingested versions are skipped. Versions are ingested in ascending order per
 framework (required for range extension); to add older or in-between versions, `rebuild` re-ingests
-the framework in order and only embeds text it hasn't seen before. To add a framework, write a `SourceAdapter` in
-`apps/ingestion/src/sources/` and register it in `index.ts`.
+the framework in order and only embeds text it hasn't seen before. To add a framework, write a source module in
+`apps/ingestion/src/sources/` and register it in `mod.rs`.
 
 ## LLM providers
 
@@ -187,6 +191,8 @@ own key) via `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`.
 
 - **CI**: lint, unit tests and builds on every push and PR, plus the integration tests (against a
   pgvector service container) and the Playwright browser tests.
+- **Images**: builds the Docker images and starts the API from them; on `main`, publishes them to
+  `ghcr.io/nefrozdev/semver-sage` (`latest` and the commit), which production pulls.
 - **Retrieval evals**: ingests Vue into a pgvector service container, fails if the production
   pipeline or the "since when?" search drops below [evals/baseline.json](evals/baseline.json), then
   runs the API end-to-end tests against that database; other frameworks on demand.
@@ -222,8 +228,8 @@ own key) via `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`.
 
 | Layer | Tool | Where | Command |
 | --- | --- | --- | --- |
-| Unit | Vitest | `*.spec.ts` next to the code | `npm test` |
-| Integration | Vitest, real Postgres (`semver_sage_test`), fake docs and embedder | `apps/ingestion/src/*.int.spec.ts` | `npx nx run ingestion:integration` |
+| Unit | `cargo test` (backend), Vitest (web, types) | next to the code | `npm test` |
+| Integration | `cargo test`, real Postgres; fake docs, embedder and identity service | `apps/ingestion/tests`, `apps/api/tests` | `npm run test:integration` |
 | API end-to-end | Vitest + fetch, real API and database | `apps/api-e2e` | `npx nx e2e api-e2e` (starts the API) |
 | Browser end-to-end | Playwright (desktop + Pixel 7), production build, mocked API | `apps/web-e2e` | `npm run e2e` |
 | Retrieval quality | golden questions | `evals/` | `npm run eval` |
@@ -231,9 +237,10 @@ own key) via `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`.
 
 The integration tests check what unit tests can't: cross-version dedupe (a chunk stored once and
 its version range extended), rebuilds that reuse every embedding, and that search only returns
-chunks valid for the asked version. They create and migrate a separate `semver_sage_test`
-database (`TEST_DATABASE_URL`), so `npm run db:up` is enough.
+chunks valid for the asked version; and, over HTTP, the whole sign-in with really signed tokens, and
+that a client leaving cancels the call to the LLM. They create and migrate their own databases next
+to `TEST_DATABASE_URL`, so `npm run db:up` is enough.
 
-`npm run test:coverage` (unit + integration) writes lcov reports to `coverage/` and merges them
-into `coverage/lcov.merged.info` with repo-relative paths, which the CI scan uploads. In the editor,
+`npm run test:coverage` (unit + integration; needs `cargo install cargo-llvm-cov`) writes
+`coverage/lcov.merged.info` (TypeScript) and `coverage/rust.info`, which the CI scan uploads. In the editor,
 the SonarQube for IDE extension shows the same rules as you type.

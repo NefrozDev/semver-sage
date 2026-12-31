@@ -3,52 +3,89 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/api/src",
   "projectType": "application",
-  "tags": [],
+  "tags": [
+    "scope:server"
+  ],
+  "implicitDependencies": [
+    "server-core"
+  ],
   "targets": {
-    "prune-lockfile": {
-      "dependsOn": ["build"],
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo build --release -p semver-sage-api",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo test -p semver-sage-api --lib --bins",
+        "cwd": "{workspaceRoot}"
+      },
       "cache": true,
-      "executor": "@nx/js:prune-lockfile",
-      "outputs": [
-        "{workspaceRoot}/dist/apps/api/package.json",
-        "{workspaceRoot}/dist/apps/api/package-lock.json"
+      "inputs": [
+        "{projectRoot}/**/*.rs",
+        "{projectRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.lock",
+        "{workspaceRoot}/clippy.toml",
+        "{workspaceRoot}/rustfmt.toml",
+        "{workspaceRoot}/libs/server/core/**/*.rs",
+        "{workspaceRoot}/libs/server/core/Cargo.toml",
+        "{workspaceRoot}/db/migrations/*",
+        {
+          "runtime": "rustc --version"
+        }
+      ]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/**/*.rs",
+        "{projectRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.lock",
+        "{workspaceRoot}/clippy.toml",
+        "{workspaceRoot}/rustfmt.toml",
+        "{workspaceRoot}/libs/server/core/**/*.rs",
+        "{workspaceRoot}/libs/server/core/Cargo.toml",
+        "{workspaceRoot}/db/migrations/*",
+        {
+          "runtime": "rustc --version"
+        }
       ],
       "options": {
-        "buildTarget": "build"
+        "commands": [
+          "cargo fmt -p semver-sage-api --check",
+          "cargo clippy -p semver-sage-api --all-targets -- -D warnings"
+        ],
+        "parallel": false,
+        "cwd": "{workspaceRoot}"
       }
     },
-    "copy-workspace-modules": {
-      "dependsOn": ["build"],
-      "cache": true,
-      "outputs": ["{workspaceRoot}/dist/apps/api/workspace_modules"],
-      "executor": "@nx/js:copy-workspace-modules",
+    "compile": {
+      "executor": "nx:run-commands",
       "options": {
-        "buildTarget": "build"
+        "command": "cargo build -p semver-sage-api",
+        "cwd": "{workspaceRoot}"
       }
-    },
-    "prune": {
-      "dependsOn": ["prune-lockfile", "copy-workspace-modules"],
-      "executor": "nx:noop"
     },
     "serve": {
       "continuous": true,
-      "executor": "@nx/js:node",
-      "defaultConfiguration": "development",
-      "dependsOn": ["build"],
-      "readyWhen": {
-        "signal": true
-      },
+      "dependsOn": ["compile"],
+      "executor": "nx:run-commands",
       "options": {
-        "buildTarget": "api:build",
-        "runBuildTargetDependencies": false
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "api:build:development"
-        },
-        "production": {
-          "buildTarget": "api:build:production"
-        }
+        "command": "cargo run -p semver-sage-api",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "integration": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo test -p semver-sage-api --test http",
+        "cwd": "{workspaceRoot}"
       }
     }
   }

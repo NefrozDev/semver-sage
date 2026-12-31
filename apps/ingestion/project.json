@@ -3,52 +3,72 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/ingestion/src",
   "projectType": "application",
-  "tags": [],
+  "tags": [
+    "scope:server"
+  ],
+  "implicitDependencies": [
+    "server-core"
+  ],
   "targets": {
-    "prune-lockfile": {
-      "dependsOn": [
-        "build"
-      ],
-      "cache": true,
-      "executor": "@nx/js:prune-lockfile",
-      "outputs": [
-        "{workspaceRoot}/dist/apps/ingestion/package.json",
-        "{workspaceRoot}/dist/apps/ingestion/package-lock.json"
-      ],
+    "build": {
+      "executor": "nx:run-commands",
       "options": {
-        "buildTarget": "build"
+        "command": "cargo build --release -p semver-sage-ingestion",
+        "cwd": "{workspaceRoot}"
       }
     },
-    "copy-workspace-modules": {
-      "dependsOn": [
-        "build"
-      ],
-      "cache": true,
-      "outputs": [
-        "{workspaceRoot}/dist/apps/ingestion/workspace_modules"
-      ],
-      "executor": "@nx/js:copy-workspace-modules",
+    "test": {
+      "executor": "nx:run-commands",
       "options": {
-        "buildTarget": "build"
-      }
-    },
-    "prune": {
-      "dependsOn": [
-        "prune-lockfile",
-        "copy-workspace-modules"
-      ],
-      "executor": "nx:noop"
-    },
-    "serve": {
-      "continuous": true,
-      "dependsOn": [
-        "^build"
+        "command": "cargo test -p semver-sage-ingestion --lib --bins",
+        "cwd": "{workspaceRoot}"
+      },
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/**/*.rs",
+        "{projectRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.lock",
+        "{workspaceRoot}/clippy.toml",
+        "{workspaceRoot}/rustfmt.toml",
+        "{workspaceRoot}/libs/server/core/**/*.rs",
+        "{workspaceRoot}/libs/server/core/Cargo.toml",
+        "{workspaceRoot}/db/migrations/*",
+        {
+          "runtime": "rustc --version"
+        }
       ]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/**/*.rs",
+        "{projectRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.lock",
+        "{workspaceRoot}/clippy.toml",
+        "{workspaceRoot}/rustfmt.toml",
+        "{workspaceRoot}/libs/server/core/**/*.rs",
+        "{workspaceRoot}/libs/server/core/Cargo.toml",
+        "{workspaceRoot}/db/migrations/*",
+        {
+          "runtime": "rustc --version"
+        }
+      ],
+      "options": {
+        "commands": [
+          "cargo fmt -p semver-sage-ingestion --check",
+          "cargo clippy -p semver-sage-ingestion --all-targets -- -D warnings"
+        ],
+        "parallel": false,
+        "cwd": "{workspaceRoot}"
+      }
     },
     "integration": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "vitest run --config apps/ingestion/vitest.integration.config.mts",
+        "command": "cargo test -p semver-sage-ingestion --test ingest",
         "cwd": "{workspaceRoot}"
       }
     }

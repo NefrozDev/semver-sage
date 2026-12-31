@@ -23,13 +23,6 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.config.outputs.skip != 'true'
-      - uses: actions/setup-node@v4
-        if: steps.config.outputs.skip != 'true'
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm install -g --ignore-scripts npm@11.6.0 && npm ci --ignore-scripts
-        if: steps.config.outputs.skip != 'true'
       - uses: actions/cache@v4
         if: steps.config.outputs.skip != 'true'
         with:
@@ -38,9 +31,9 @@ jobs:
             .cache/repos
           key: rag-cache-${{ hashFiles('apps/ingestion/src/sources/**', '.env.example') }}
           restore-keys: rag-cache-
-      - run: npm run db:migrate
+      - run: cargo run --release --locked -p semver-sage-ingestion -- migrate
         if: steps.config.outputs.skip != 'true'
-      - run: npm run ingestion -- ingest all
+      - run: cargo run --release --locked -p semver-sage-ingestion -- ingest all
         if: steps.config.outputs.skip != 'true'
-      - run: npm run ingestion -- status
+      - run: cargo run --release --locked -p semver-sage-ingestion -- status
         if: steps.config.outputs.skip != 'true'
