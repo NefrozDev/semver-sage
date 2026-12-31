@@ -1,7 +1,8 @@
 name: Images
 
-# Builds the images production runs: its server is too small to compile Rust, it only pulls them.
-# Pull requests only check them; main publishes `latest`, and any branch can be published by hand.
+# Builds the app image for production: its server is too small to compile Rust, it only pulls it.
+# Pull requests only check it; main publishes `latest`, and any branch can be published by hand.
+# The ingestion image is checked but not published: ingestion never runs on the server.
 on:
   pull_request:
   push:
@@ -46,5 +47,4 @@ jobs:
           branch_tag=$([ "$REF_NAME" = main ] && echo latest || echo "${REF_NAME//\//-}")
           for tag in "$GITHUB_SHA" "$branch_tag"; do
             docker tag app "$repository:$tag" && docker push "$repository:$tag"
-            docker tag ingestion "$repository-ingestion:$tag" && docker push "$repository-ingestion:$tag"
           done
